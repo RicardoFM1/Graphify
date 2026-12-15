@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Fish a Vehicle
 
 **Data da auditoria:** 2026-12-15
-**Fase atual (CLAUDE.md §21):** fim da Fase 2 (Ambiente). A Fase 1 (Fundação) **não** foi feita: nenhum código existe.
+**Fase atual (CLAUDE.md §21):** Fase 2 (Ambiente) feita; **Fase 1 (Fundação) concluída em 2026-12-15** (F-01 a F-07, ver CHANGELOG.md e TEST_PLAN.md). Próxima: Fase 3 (Pesca).
 
 Legenda de verificação (CLAUDE.md §2.3):
 **[Insp]** verificado por inspeção · **[Studio]** testado no Roblox Studio · **[Não testado]**
@@ -13,14 +13,14 @@ Legenda de verificação (CLAUDE.md §2.3):
 | Área | Estado |
 |---|---|
 | Mapa 3D (ilha, lago, docas, loja, garagem, arena, props, iluminação) | Construído e inspecionado visualmente |
-| Scripts / gameplay | **Inexistente** — 0 scripts no place |
-| RemoteEvents / RemoteFunctions | **Inexistente** |
+| Scripts / gameplay | Fundação: Bootstraps, configs validadas, Remotes seguros, PlayerDataService [Studio]. Nenhum gameplay ainda |
+| RemoteEvents / RemoteFunctions | `GetProfile` (RemoteFunction) com validação e rate limit [Studio] |
 | Interface (UI) | **Inexistente** — StarterGui vazio |
-| Persistência (DataStore) | **Inexistente**, e o acesso de API do Studio está **desligado** |
+| Persistência (DataStore) | PlayerDataService com trava de sessão, autosave, BindToClose [Studio]. Acesso de API do Studio **ligado** |
 | Modelos de veículos | **Inexistente** (só referências em `references/`) |
 | Vara de pesca (ferramenta) | **Inexistente** (há apenas displays decorativos de varas na loja) |
-| Controle de versão | **Não há** (pasta não é repositório git) |
-| Documentos de controle | Este arquivo e TASKS.md; faltam CHANGELOG.md e TEST_PLAN.md |
+| Controle de versão | git (local, sem remoto) |
+| Documentos de controle | PROJECT_STATUS, TASKS, CHANGELOG, TEST_PLAN |
 
 ---
 
@@ -103,8 +103,8 @@ O que existe e serve ao MVP:
 
 | # | Problema | Severidade |
 |---|---|---|
-| P1 | **Acesso de API do Studio desligado** — DataStore falha com *"Studio access to APIs is not allowed"* [Studio]. Bloqueia testes de persistência. Ação do dono: Game Settings → Security → *Enable Studio Access to API Services*. | Alta |
-| P2 | **Sem controle de versão.** Nenhum histórico além das versões do place. Código novo não deve ser escrito sem git. | Alta |
+| P1 | ~~Acesso de API do Studio desligado~~ **Resolvido** (perfil salvo e lido no Play em 2026-12-15). — DataStore falha com *"Studio access to APIs is not allowed"* [Studio]. Bloqueia testes de persistência. Ação do dono: Game Settings → Security → *Enable Studio Access to API Services*. | Alta |
+| P2 | ~~Sem controle de versão.~~ **Resolvido** (git). Nenhum histórico além das versões do place. Código novo não deve ser escrito sem git. | Alta |
 | P3 | Plugin Assistant mudou de versão durante a sessão — o Output pede reinício do Studio; houve um episódio de viewport preta em modo Edit. | Média |
 | P4 | `rbxassetid://203785492` falha no Play ("Asset type does not match") — não está no place em modo Edit; provavelmente vem do avatar/plugin. | Baixa |
 | P5 | `StreamingEnabled = true`: pontos de pesca e prédios podem não existir no cliente quando longe. Lógica de interação deve ser validada no servidor e âncoras importantes devem ser `ModelStreamingMode = Persistent`. | Média (design) |
@@ -125,8 +125,15 @@ O que existe e serve ao MVP:
 ## 8. Funcionalidades concluídas / em andamento
 
 - Concluído: Fase 2 (Ambiente), exceto sons ambientes e medição de desempenho.
+- Concluído: Fase 1 (Fundação) — testado no Studio com 1 jogador; multiplayer e dois servidores reais ainda não testados (TEST_PLAN F15–F18).
 - Em andamento: nada.
+
+### Fluxo de código
+- Fonte da verdade: `src/` (git). O Studio recebe o código por `sh tools/build_for_studio.sh` + `tools/load_in_studio.luau` (Edit), ou pelo plugin Rojo com `rojo serve` (clique em Connect).
+- **Não editar scripts direto no Studio**: a próxima sincronização sobrescreve `Shared`, `Server` e `Client`.
+- Novos serviços: ModuleScript em `src/server/Services` com `Init()`/`Start()`; carregado automaticamente pelo Bootstrap.
+- Limitação de teste: `require` executado pelo MCP cria uma cópia separada dos módulos — testes de estado em jogo devem passar por remotes ou pelo DataStore.
 
 ## 9. Próxima etapa
 
-Fase 1 — Fundação: controle de versão + projeto Rojo + estrutura de pastas + módulos de configuração (tarefas F-01 a F-05 em TASKS.md).
+Fase 3 — Pesca: P-01 (pontos de pesca) e P-02 (vara: modelo + Tool), depois P-03 (FishingService).

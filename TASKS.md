@@ -42,38 +42,38 @@ ServerStorage:       PropLibrary, VehicleModels
 
 ### Fase 1 — Fundação
 
-**F-01 · Habilitar API Services no Studio** — Dono
+**[x] F-01 · Habilitar API Services no Studio** — Dono
 - Dep: —
 - Game Settings → Security → *Enable Studio Access to API Services* (ON). Reiniciar o Studio (o plugin Assistant pediu).
 - CA: um `GetAsync` de teste no servidor durante o Play não retorna erro 502/StudioAccessToApisNotAllowed.
 
-**F-02 · Controle de versão**
+**[x] F-02 · Controle de versão**
 - Dep: —
 - `git init` em `D:\Fish_a_Vehicle`, `.gitignore` (`*.blend1`, `exports/*.glb` opcional, arquivos temporários), commit inicial com docs + `blender/`.
 - CA: `git status` limpo após o commit; nenhum arquivo do projeto apagado ou movido.
 
-**F-03 · Projeto Rojo (somente código)**
+**[x] F-03 · Projeto Rojo (somente código)**
 - Dep: F-02
 - `default.project.json` mapeando `src/shared`, `src/server`, `src/client` para os serviços acima; **sem** mapear Workspace/ServerStorage.
 - CA: `rojo serve` conecta pelo plugin; os 3 containers aparecem no Studio; o mapa e a PropLibrary permanecem intactos (contagem de descendentes do `Workspace.Map` igual antes/depois: 4.311).
 
-**F-04 · Bootstrap e esqueleto de serviços/controladores**
+**[x] F-04 · Bootstrap e esqueleto de serviços/controladores**
 - Dep: F-03
 - Bootstrap servidor/cliente que carrega módulos com `Init()` e `Start()`; serviços vazios com log de inicialização.
 - CA: Play mostra no Output a inicialização de todos os serviços, sem erros/avisos; parar o Play não deixa erros.
 
-**F-05 · Configurações centrais + autoverificação**
+**[x] F-05 · Configurações centrais + autoverificação**
 - Dep: F-04
 - `RarityConfig` (Common→Mythical: nome, cor, peso/probabilidade, ordem), `VehicleCatalog` (6 veículos do MVP com todos os campos de §4.1/§7), `RodConfig` (3 varas: FishingSpeed, Luck, ReelStrength, FishingPower com limites), `EconomyConfig`.
 - Validador executado no boot: soma de probabilidades = 1 (tolerância), ids únicos, raridade existente, atributos dentro dos limites.
 - CA: config válida inicia sem aviso; uma config propositalmente quebrada (teste) gera erro claro no boot.
 
-**F-06 · Camada de rede segura**
+**[x] F-06 · Camada de rede segura**
 - Dep: F-04
 - Módulo único de Remotes, validação de argumentos por tipo e faixa, `RateLimiter` por jogador/remote.
 - CA: chamar um remote com tipo errado ou acima do limite é recusado e registrado; chamadas válidas passam.
 
-**F-07 · PlayerDataService**
+**[x] F-07 · PlayerDataService**
 - Dep: F-01, F-05
 - Schema v1 (moeda, veículos, varas, melhorias, região, veículo equipado, estatísticas), dados padrão, migração por versão, `UpdateAsync` com tentativas e backoff, trava de sessão, autosave periódico, salvar ao sair e em `BindToClose`.
 - CA (Studio): perfil novo é criado; alterar moeda → sair → entrar recupera o valor; falha simulada de DataStore não apaga dados e é logada; dois servidores não sobrescrevem o mesmo perfil (teste de trava).
@@ -184,7 +184,7 @@ ServerStorage:       PropLibrary, VehicleModels
 
 ### Fase 8 — Validação
 
-**Q-01 · CHANGELOG.md e TEST_PLAN.md** — Dep: F-02. Criar os dois documentos exigidos por CLAUDE.md §20.
+**[x] Q-01 · CHANGELOG.md e TEST_PLAN.md** — Dep: F-02. Criar os dois documentos exigidos por CLAUDE.md §20.
 **Q-02 · Teste multiplayer (2+ jogadores, Start Server)** — Dep: P-07, V-04, E-03, B-04. CA: §17.7.
 **Q-03 · Teste de persistência completo** — Dep: F-07 e todos os serviços com dados.
 **Q-04 · Revisão de segurança dos Remotes** — Dep: todos os remotes.
@@ -202,7 +202,8 @@ ServerStorage:       PropLibrary, VehicleModels
 - PvP, trocas, eventos, missões diárias, conquistas, leaderboards globais.
 
 ## Bugs / pendências conhecidas
-- [ ] P1 API Services desligado (→ F-01)
+- [ ] Fase 1: testar dois servidores disputando o mesmo perfil e saída durante o carregamento (TEST_PLAN F15–F17)
+- [x] P1 API Services desligado (→ F-01) — ligado
 - [ ] P3 Reiniciar o Studio (aviso do plugin Assistant)
 - [ ] P4 Investigar `rbxassetid://203785492` no Play
 - [ ] P5 Definir política de StreamingEnabled para pontos interativos (→ P-01)
