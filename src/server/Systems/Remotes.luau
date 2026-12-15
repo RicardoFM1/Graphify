@@ -29,6 +29,7 @@ for _, name in RemoteList.Events do
 	local r = Instance.new("RemoteEvent")
 	r.Name = name
 	r.Parent = folder
+	r.OnServerEvent:Connect(function() end) -- server->client-only events would otherwise queue whatever exploiters send
 	events[name] = r
 end
 for _, name in RemoteList.Functions do

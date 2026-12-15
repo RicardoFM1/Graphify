@@ -80,40 +80,42 @@ ServerStorage:       PropLibrary, VehicleModels
 
 ### Fase 3 — Pesca
 
-**P-01 · Pontos de pesca**
+**[x] P-01 · Pontos de pesca**
 - Dep: F-04
 - Converter as 3 âncoras `FishingSpot_*` em pontos marcados por CollectionService (raio, região, ModelStreamingMode Persistent); adicionar pontos nas plataformas se desejado.
 - CA: servidor lista os pontos no boot; jogador dentro do raio é detectado, fora não.
 
-**P-02 · Vara de pesca (modelo + Tool)**
+**[x] P-02 · Vara de pesca (modelo + Tool)**
 - Dep: F-05
 - 3 varas modeladas no Blender (estilo low-poly do mapa), exportadas e importadas; Tool sem lógica de cliente decisiva.
 - CA: inspeção 3/4, frente, lateral e topo no Blender; escala correta na mão do personagem no Studio.
 
-**P-03 · FishingService (máquina de estados)**
+**[x] P-03 · FishingService (máquina de estados)**
 - Dep: F-06, F-07, P-01, P-02
 - Estados Idle → Casting → Waiting → Hooked → Reeling → Success/Failed → Cooldown; validação de distância, estado, frequência; cancelamento ao morrer, sair da área ou sair do jogo; limpeza de conexões.
 - CA: cenários 1–7 de CLAUDE.md §17.3 passam no Studio.
 
-**P-04 · Sorteio de veículo**
+**[x] P-04 · Sorteio de veículo**
 - Dep: F-05, P-03
 - Sorteio ponderado no servidor usando raridade + Luck da vara; ferramenta de simulação (100k capturas) que imprime a distribuição e o tempo médio por raridade.
 - CA: distribuição simulada dentro de ±1% do esperado; o cliente nunca envia raridade/veículo.
 
-**P-05 · Lançamento, boia e linha (cliente, visual)**
+**[x] P-05 · Lançamento, boia e linha (cliente, visual)**
 - Dep: P-03
 - Animação do lançamento, Beam da linha, boia flutuando, splash; tudo dirigido pelos eventos do servidor.
 - CA: visual sincronizado com os estados; nenhuma instância sobra após 20 pescas seguidas.
 
-**P-06 · Minigame de recolhimento**
+**[x] P-06 · Minigame de recolhimento**
 - Dep: P-03, U-01
 - Minigame simples (barra de tensão/zona-alvo) que funciona com mouse, toque e gamepad; o servidor valida tempo/resultado de forma plausível.
 - CA: sucesso e falha funcionam; respostas impossíveis (tempo zero, spam) são rejeitadas.
 
-**P-07 · Revelação da captura**
+**[x] P-07 · Revelação da captura**
 - Dep: P-04, P-06, V-02
 - Tela de resultado com modelo/ícone, nome, raridade (cor + rótulo + efeito, não só cor) e recompensa.
 - CA: resultado exibido = resultado do servidor; testar Common, Rare, Legendary e Mythical forçados em modo de teste.
+
+**[x] P-08 · Sistema de iscas** — BaitConfig, consumo por lançamento, bônus de sorte/velocidade, seletor no HUD, compra na loja.
 
 ### Fase 4 — Veículos e inventário
 
@@ -154,9 +156,9 @@ ServerStorage:       PropLibrary, VehicleModels
 
 ### Fase 5 — Economia
 
-**E-01 · EconomyService** — Dep: F-07. Moeda única; funções centrais de recompensa, compra, venda e validação de saldo. CA: §17.5 (sem saldo negativo, transações simultâneas consistentes).
+**[~] E-01 · EconomyService** (reward/trySpend feitos) — Dep: F-07. Moeda única; funções centrais de recompensa, compra, venda e validação de saldo. CA: §17.5 (sem saldo negativo, transações simultâneas consistentes).
 **E-02 · Venda de veículos** — Dep: E-01, V-04. CA: valor vem do catálogo; vender equipado é recusado.
-**E-03 · Loja de varas** — Dep: E-01, P-02, U-01. Interação no balcão (`Shop_Counter`) + ShopUI. CA: compra sem saldo recusada; compra válida persiste.
+**[~] E-03 · Loja de varas** (compra de varas e iscas no balcão feita; UI de melhorias pendente) — Dep: E-01, P-02, U-01. Interação no balcão (`Shop_Counter`) + ShopUI. CA: compra sem saldo recusada; compra válida persiste.
 **E-04 · Melhorias** — Dep: E-01, F-05. Custo, nível, benefício, limite, requisito. CA: não passa do nível máximo; efeito aparece no sorteio/minigame.
 **E-05 · Simulação de balanceamento** — Dep: P-04, E-04. Script de simulação de progressão (tempo até cada vara/raridade). CA: relatório gerado e revisado com o Dono.
 
@@ -202,6 +204,8 @@ ServerStorage:       PropLibrary, VehicleModels
 - PvP, trocas, eventos, missões diárias, conquistas, leaderboards globais.
 
 ## Bugs / pendências conhecidas
+- [ ] Pesca: teste humano do minigame (equilíbrio), celular/gamepad, 2 jogadores (TEST_PLAN U2–U4)
+- [ ] Mover VehicleCatalog para o servidor (§8.1) junto com V-06
 - [ ] Fase 1: testar dois servidores disputando o mesmo perfil e saída durante o carregamento (TEST_PLAN F15–F17)
 - [x] P1 API Services desligado (→ F-01) — ligado
 - [ ] P3 Reiniciar o Studio (aviso do plugin Assistant)

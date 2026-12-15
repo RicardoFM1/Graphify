@@ -10,7 +10,7 @@ local function inRange(v: any, limits: { number }): boolean
 	return type(v) == "number" and v == v and v >= limits[1] and v <= limits[2]
 end
 
-function Validate.check(c: { Rarity: any, Region: any, Vehicle: any, Rod: any, Economy: any }): { string }
+function Validate.check(c: { Rarity: any, Region: any, Vehicle: any, Rod: any, Economy: any, Bait: any, Fishing: any }): { string }
 	local errors = {}
 	local function err(msg: string)
 		table.insert(errors, msg)
@@ -100,6 +100,38 @@ function Validate.check(c: { Rarity: any, Region: any, Vehicle: any, Rod: any, E
 		err("Economy: StartingCash must be within [0, MaxCash]")
 	end
 
+	-- Baits
+	local baitIds = {}
+	for i, bait in c.Bait.List do
+		local tag = `Bait '{bait.Id}'`
+		if type(bait.Id) ~= "string" or baitIds[bait.Id] then
+			err(`Bait #{i}: missing or duplicate Id '{bait.Id}'`)
+		end
+		baitIds[bait.Id] = true
+		if not inRange(bait.Price, { 0, math.huge }) then err(`{tag}: invalid Price`) end
+		if not inRange(bait.PackSize, { 1, c.Bait.MaxStack }) then err(`{tag}: invalid PackSize`) end
+		for stat, limits in c.Bait.StatLimits do
+			if not inRange(bait[stat], limits) then
+				err(`{tag}: {stat}={bait[stat]} outside [{limits[1]}, {limits[2]}]`)
+			end
+		end
+	end
+	for id in c.Bait.StarterBaits do
+		if not baitIds[id] then err(`StarterBaits: unknown bait '{id}'`) end
+	end
+
+	-- Fishing: every rarity needs a reward and minigame tuning
+	for _, r in c.Rarity.List do
+		for _, field in { "CatchCash", "FishSpeed", "FishJitter" } do
+			if not inRange(c.Fishing[field][r.Id], { 0, math.huge }) then
+				err(`Fishing.{field} missing or invalid for rarity '{r.Id}'`)
+			end
+		end
+	end
+	if not (c.Fishing.BiteWaitMin > 0 and c.Fishing.BiteWaitMax >= c.Fishing.BiteWaitMin) then
+		err("Fishing: BiteWaitMin/Max invalid")
+	end
+
 	return errors
 end
 
@@ -112,6 +144,8 @@ function Validate.checkAll(): { string }
 		Vehicle = require(folder.VehicleCatalog),
 		Rod = require(folder.RodConfig),
 		Economy = require(folder.EconomyConfig),
+		Bait = require(folder.BaitConfig),
+		Fishing = require(folder.FishingConfig),
 	})
 end
 

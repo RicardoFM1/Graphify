@@ -1,5 +1,13 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Fase 3 (Pesca) + iscas
+- **Varas (Blender, `blender/build_rods.py`)**: Basic (vermelha), Intermediate (azul), Advanced (preta/dourada), no estilo de `references/rod1.jfif` — vara telescópica com colares pretos, cabos EVA, anéis cromados, guias, molinete com carretel colorido, alça de arame e manivela. ~4,4k–5,4k tris cada. Exportadas em `exports/FAV_Rods.glb`, asset Open Cloud **105242985754001**. Montadas como Tools em `ServerStorage.Rods` (Handle invisível na mão, attachments `RodTip` e `Reel`, Grip calibrado).
+- **Configs**: `BaitConfig` (4 iscas consumíveis em pacotes), `FishingConfig` (tempos, minigame, sorte, recompensa por raridade), `UIConfig` (tokens de design). Validador cobre iscas e tabelas por raridade.
+- **Servidor**: `FishingService` (máquina de estados Idle→Casting→Waiting→Bite→Reeling→Success/Failed→Cooldown, validação de vara equipada, ponto de pesca, direção da água, tempo de reação, tempo mínimo de recolhimento; cancela ao morrer, guardar a vara ou sair do ponto; entrega a vara no Backpack), `CatchRoll` (sorteio ponderado + sorte + simulação), `EconomyService`, `InventoryService` (adicionar veículo + descoberta do Bestiário), `ShopService` (compra de varas e iscas no balcão, ProximityPrompt).
+- **Perfil**: campos `Baits` e `EquippedBait` (10 Oil Worms iniciais). Snapshot do perfil enviado ao cliente por `ProfileChanged`.
+- **Cliente**: `UI` (kit de componentes com escala automática), `State`, `HudController` (dinheiro, local, cartão da vara, seletor de iscas, notificações), `FishingController` (botão CAST/HOOK!/REEL, boia, linha Beam, respingos, minigame de tensão), `CatchRevealController` (cartão "YOU CAUGHT" por raridade), `ShopController`.
+- Corrigidos durante os testes: `Radius` passado como propriedade de botão; glifos ✦/✕ inexistentes na fonte; ordem do selo NEW!.
+
 ## 2026-12-15 — Fase 1 (Fundação)
 - Git inicializado (`.gitignore` ignora `*.blend1`).
 - Projeto Rojo (`default.project.json`) mapeando só código: `src/shared` → ReplicatedStorage.Shared, `src/server` → ServerScriptService.Server, `src/client` → StarterPlayerScripts.Client. Workspace/ServerStorage não são gerenciados pelo Rojo.

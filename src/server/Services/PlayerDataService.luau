@@ -16,6 +16,7 @@ local Config = ReplicatedStorage.Shared.Config
 local EconomyConfig = require(Config.EconomyConfig)
 local RodConfig = require(Config.RodConfig)
 local RegionConfig = require(Config.RegionConfig)
+local BaitConfig = require(Config.BaitConfig)
 local Remotes = require(script.Parent.Parent.Systems.Remotes)
 
 local STORE_NAME = "PlayerData"
@@ -35,6 +36,8 @@ export type ProfileData = {
 	EquippedVehicle: string?, -- vehicle uid
 	Rods: { [string]: boolean },
 	EquippedRod: string,
+	Baits: { [string]: number }, -- counts; a used-up bait stays at 0 (never nil) so reconcile can't refill StarterBaits
+	EquippedBait: string, -- "" = fishing without bait
 	Upgrades: { [string]: number },
 	UnlockedRegions: { [string]: boolean },
 	Discoveries: { [string]: { FirstCaught: number, Count: number } }, -- VehicleId -> bestiary entry
@@ -56,6 +59,8 @@ local function defaults(): ProfileData
 		EquippedVehicle = nil,
 		Rods = { [RodConfig.StarterRod] = true },
 		EquippedRod = RodConfig.StarterRod,
+		Baits = table.clone(BaitConfig.StarterBaits),
+		EquippedBait = next(BaitConfig.StarterBaits) or "",
 		Upgrades = {},
 		UnlockedRegions = { [RegionConfig.StartingRegion] = true },
 		Discoveries = {},
@@ -221,7 +226,37 @@ local function onPlayerRemoving(player: Player)
 	end
 end
 
+-- Client-safe copy of a player's own profile (the remote layer serializes it).
+local function snapshot(player: Player): any
+	local profile = profiles[player]
+	if not profile then
+		return nil
+	end
+	local d = profile.Data
+	return {
+		Cash = d.Cash,
+		Vehicles = d.Vehicles,
+		EquippedVehicle = d.EquippedVehicle,
+		Rods = d.Rods,
+		EquippedRod = d.EquippedRod,
+		Baits = d.Baits,
+		EquippedBait = d.EquippedBait,
+		Upgrades = d.Upgrades,
+		UnlockedRegions = d.UnlockedRegions,
+		Discoveries = d.Discoveries,
+		Stats = d.Stats,
+	}
+end
+
 -- Public API ---------------------------------------------------------------
+
+-- Call after changing profile data the client displays.
+function PlayerDataService.push(player: Player)
+	local s = snapshot(player)
+	if s then
+		Remotes.fire("ProfileChanged", player, s)
+	end
+end
 
 function PlayerDataService.get(player: Player): Profile?
 	return profiles[player]
@@ -262,24 +297,7 @@ function PlayerDataService.Init()
 		end
 	end)
 
-	Remotes.onInvoke("GetProfile", { args = {}, rate = 2, burst = 5 }, function(player)
-		local profile = profiles[player]
-		if not profile then
-			return nil
-		end
-		local d = profile.Data
-		return {
-			Cash = d.Cash,
-			Vehicles = d.Vehicles,
-			EquippedVehicle = d.EquippedVehicle,
-			Rods = d.Rods,
-			EquippedRod = d.EquippedRod,
-			Upgrades = d.Upgrades,
-			UnlockedRegions = d.UnlockedRegions,
-			Discoveries = d.Discoveries,
-			Stats = d.Stats,
-		}
-	end)
+	Remotes.onInvoke("GetProfile", { args = {}, rate = 2, burst = 5 }, snapshot)
 end
 
 function PlayerDataService.Start()

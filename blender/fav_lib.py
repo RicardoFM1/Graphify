@@ -25,6 +25,7 @@ PALETTE = {
     "LakeBed": (36, 30, 42), "ArenaDirt": (138, 104, 72), "SignYellow": (255, 208, 64), "SignOutline": (62, 36, 24),
     "Mushroom": (226, 62, 58),
     "SignWhite": (250, 248, 244), "SignOrange": (255, 150, 30), "SignRed": (232, 52, 44), "Gold": (255, 190, 40),
+    "Carbon": (38, 40, 48), "RodBlue": (36, 104, 214), "RodRed": (214, 28, 84), "Chrome": (214, 218, 228), "FishLine": (245, 245, 240),
     "FishBlue": (36, 118, 232), "FishDark": (22, 78, 186), "Steel": (196, 202, 214), "SignCharcoal": (54, 54, 62), "ShieldRed": (206, 40, 40),
 }
 FONT = "C:/Windows/Fonts/COOPBL.TTF"

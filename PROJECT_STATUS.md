@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Fish a Vehicle
 
 **Data da auditoria:** 2026-12-15
-**Fase atual (CLAUDE.md §21):** Fase 2 (Ambiente) feita; **Fase 1 (Fundação) concluída em 2026-12-15** (F-01 a F-07, ver CHANGELOG.md e TEST_PLAN.md). Próxima: Fase 3 (Pesca).
+**Fase atual (CLAUDE.md §21):** Fase 2 (Ambiente) feita; **Fase 1 (Fundação) concluída em 2026-12-15** (F-01 a F-07, ver CHANGELOG.md e TEST_PLAN.md). Fase 3 (Pesca) implementada com iscas e loja (2026-12-15); pendentes: teste humano do minigame, celular e multiplayer.
 
 Legenda de verificação (CLAUDE.md §2.3):
 **[Insp]** verificado por inspeção · **[Studio]** testado no Roblox Studio · **[Não testado]**
@@ -13,12 +13,12 @@ Legenda de verificação (CLAUDE.md §2.3):
 | Área | Estado |
 |---|---|
 | Mapa 3D (ilha, lago, docas, loja, garagem, arena, props, iluminação) | Construído e inspecionado visualmente |
-| Scripts / gameplay | Fundação: Bootstraps, configs validadas, Remotes seguros, PlayerDataService [Studio]. Nenhum gameplay ainda |
+| Scripts / gameplay | Fundação + pesca completa (estados, sorteio, minigame, captura), iscas, loja, economia básica [Studio] |
 | RemoteEvents / RemoteFunctions | `GetProfile` (RemoteFunction) com validação e rate limit [Studio] |
-| Interface (UI) | **Inexistente** — StarterGui vazio |
+| Interface (UI) | HUD, pesca/minigame, revelação da captura, loja (código em `src/client`) [Studio, 1 resolução] |
 | Persistência (DataStore) | PlayerDataService com trava de sessão, autosave, BindToClose [Studio]. Acesso de API do Studio **ligado** |
 | Modelos de veículos | **Inexistente** (só referências em `references/`) |
-| Vara de pesca (ferramenta) | **Inexistente** (há apenas displays decorativos de varas na loja) |
+| Vara de pesca (ferramenta) | 3 varas Blender → Tools em `ServerStorage.Rods` (asset 105242985754001) [Studio] |
 | Controle de versão | git (local, sem remoto) |
 | Documentos de controle | PROJECT_STATUS, TASKS, CHANGELOG, TEST_PLAN |
 
@@ -134,6 +134,13 @@ O que existe e serve ao MVP:
 - Novos serviços: ModuleScript em `src/server/Services` com `Init()`/`Start()`; carregado automaticamente pelo Bootstrap.
 - Limitação de teste: `require` executado pelo MCP cria uma cópia separada dos módulos — testes de estado em jogo devem passar por remotes ou pelo DataStore.
 
+### Decisões e limitações da Fase 3
+- Minigame roda no cliente; o servidor só valida plausibilidade de tempo (marcado `shortcut:` no FishingService).
+- Outros jogadores não veem a boia/linha de quem pesca (efeitos só locais).
+- O catálogo de veículos ainda está em ReplicatedStorage; o cliente não o usa (a captura envia os dados), mas para cumprir §8.1 ele deve ir para o servidor junto com o Bestiário (V-06).
+- Arte do veículo no cartão é um emblema provisório até os ícones (V-03).
+- Asset de varas inserido como pacote e desvinculado (as Tools em ServerStorage são cópias locais).
+
 ## 9. Próxima etapa
 
-Fase 3 — Pesca: P-01 (pontos de pesca) e P-02 (vara: modelo + Tool), depois P-03 (FishingService).
+Testar o minigame jogando (você), celular e 2 jogadores; depois Fase 4: InventoryService completo (equipar/vender) e modelos dos veículos (V-02).

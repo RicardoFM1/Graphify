@@ -26,3 +26,34 @@ Legenda: **[Studio]** testado no Roblox Studio (Play, 1 jogador) · **[Insp]** i
 | F18 | Multiplayer (2 jogadores) | Start Server | **[Pendente]** |
 
 O perfil de teste (u_1497569296) foi apagado depois dos testes.
+
+## Fase 3 — Pesca e iscas (2026-12-15)
+
+| # | Caso (CLAUDE.md §17.3) | Método | Resultado |
+|---|---|---|---|
+| P1 | Pescar normalmente | Cast → Bite → Hook → ReelResult(true) após 4,2 s | OK — APC (Rare), +30, descoberta nova, isca 10→9 [Studio] |
+| P2 | Cancelar antes da captura | FishingCancel em Waiting | OK — Cancelled → Idle [Studio] |
+| P3 | Sair da área | mover 30 studs em Waiting | OK — "You left the fishing spot." [Studio] |
+| P4 | Morrer durante a pesca | Health = 0 em Waiting | OK — "You were knocked out."; vara devolvida após renascer [Studio] |
+| P5 | Pescar sem vara | Cast com vara guardada | OK — recusado ("Equip your rod first!") [Studio] |
+| P6 | Duas pescas simultâneas | 6× Cast seguidos | OK — uma só sessão [Studio] |
+| P7 | Solicitações excessivas | spam + rate limit | OK — extras ignorados [Studio] |
+| P8 | Sucesso | ver P1 | OK [Studio] |
+| P9 | Falha | ReelResult(false); sem Hook | OK — "The line snapped!" / "Too slow!" [Studio] |
+| P10 | Recompensa | Cash 50→80 após Rare | OK [Studio] |
+| P11 | Inventário / descoberta | snapshot após captura | OK — Vehicles["1"], Discoveries.apc, TotalCatches=1 [Studio] |
+| P12 | Persistência após captura | reconectar | **[Pendente]** (persistência genérica coberta por F11) |
+| P13 | Fisgar antes da fisgada (bot) | Hook em Waiting | OK — ignorado [Studio] |
+| P14 | Recolher rápido demais (exploit) | ReelResult(true) imediato | OK — rejeitado e logado [Studio] |
+| P15 | Lançar virado para a doca | Cast olhando para tábuas | OK — "Face the oil to cast!" [Studio] |
+| P16 | Sorteio | 100k simulações, sorte 0 e 0,8 | OK — desvio ≤ 0,2 pp do esperado [Studio] |
+| S1 | Comprar isca / vara | ShopBuy no balcão | OK — dinheiro debitado, pacote somado [Studio] |
+| S2 | Comprar sem saldo | ShopBuy Spark Lure / vara | OK — "Not enough cash!", saldo intacto [Studio] |
+| S3 | Item inexistente / tipo errado | ShopBuy("Bait","x") / (…,123) | OK — ignorado / recusado [Studio] |
+| S4 | Comprar longe do balcão | 60 studs de distância | OK — ignorado [Studio] |
+| S5 | Equipar isca não possuída | EquipBait("golden_bolt") | OK — ignorado [Studio] |
+| S6 | Isca acaba | consumir a última | OK — volta para "No bait" com aviso [Studio] |
+| U1 | HUD, minigame, loja, cartão de captura | capturas de tela no Play | OK visualmente em 1 resolução (janela do Studio) [Studio] |
+| U2 | Minigame jogado por uma pessoa (segurar/soltar) | — | **[Pendente]** — as capturas usaram remotes; o equilíbrio de dificuldade precisa de teste humano |
+| U3 | Celular / tablet / gamepad | Device Simulator | **[Pendente]** |
+| U4 | Multiplayer (2 jogadores pescando) | Start Server | **[Pendente]** |
