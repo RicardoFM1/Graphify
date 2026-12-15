@@ -1,0 +1,7 @@
+*.blend1
+*.blend@
+__pycache__/
+*.pyc
+sourcemap.json
+*.rbxl.lock
+*.rbxlx.lock
