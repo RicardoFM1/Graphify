@@ -6,7 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = ReplicatedStorage.Shared.Config
 local RarityConfig = require(Config.RarityConfig)
-local VehicleCatalog = require(Config.VehicleCatalog)
+local VehicleCatalog = require(script.Parent.Parent.Config.VehicleCatalog)
 local FishingConfig = require(Config.FishingConfig)
 
 local CatchRoll = {}

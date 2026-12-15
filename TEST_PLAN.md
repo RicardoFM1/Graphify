@@ -57,3 +57,56 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | U2 | Minigame jogado por uma pessoa (segurar/soltar) | — | **[Pendente]** — as capturas usaram remotes; o equilíbrio de dificuldade precisa de teste humano |
 | U3 | Celular / tablet / gamepad | Device Simulator | **[Pendente]** |
 | U4 | Multiplayer (2 jogadores pescando) | Start Server | **[Pendente]** |
+
+## Fase 4 — Inventário, Bestiário, Garagem (código) (2026-12-15)
+
+| # | Caso (CLAUDE.md §17.4 / §8.1) | Método | Resultado |
+|---|---|---|---|
+| I1 | Equipar | EquipVehicle("1") | OK — EquippedVehicle = "1" [Studio] |
+| I2 | Desequipar | EquipVehicle("") | OK — nil [Studio] |
+| I3 | Vender | SellVehicle("2") | OK — +15 (SellValue do catálogo), instância removida [Studio] |
+| I4 | Vender equipado | SellVehicle(uid equipado) | OK — recusado "Unequip it before selling" [Studio] |
+| I5 | Veículo inexistente | Equip/Sell("9999") | OK — ignorado / recusado [Studio] |
+| I6 | Venda duplicada (mesmo uid 2×) | dois SellVehicle seguidos | OK — paga uma vez, a 2ª recusada [Studio] |
+| I7 | Duplicatas | inventário agrupa por veículo com xN | OK — Humvee x5 [Studio] |
+| I8 | Atualizar interface | equipar pela UI | OK — selo EQUIPPED e botão Unequip [Studio] |
+| I9 | Reconectar | stop/Play | OK — equipado, contagem e dinheiro preservados [Studio] |
+| B1 | Descoberta permanece após venda | GetCatalog após vender | OK — Humvee Discovered, Count 6 [Studio] |
+| B2 | Cliente não recebe dados de não descobertos | chaves de GetCatalog | OK — só Discovered/Order/Rarity/Region/RegionId; catálogo fora do ReplicatedStorage [Studio] |
+| B3 | BestiaryUI | captura de tela | OK — silhuetas escuras "???", progresso 2/6 [Studio] |
+| G1 | Prompt da garagem | GaragePrompt no Garage_Turntable | Criado [Studio]; acionar andando até lá **[Não testado]** |
+| I10 | Celular / tablet | Device Simulator | **[Pendente]** |
+| I11 | 2 jogadores (inventários independentes) | Start Server | **[Pendente]** |
+| I12 | Captura nova pela pesca após a mudança do catálogo | pescar | **[Não testado]** nesta sessão (boot sem erros; só o caminho do require mudou) |
+
+## Fases 4 (arte), 5 e 6 (2026-12-15)
+
+| # | Caso | Método | Resultado |
+|---|---|---|---|
+| E1 | Config real com melhorias e batalha passa no validador | `Validate.checkAll()` | OK — 0 erros [Studio] |
+| E2 | Config de batalha quebrada (recompensas faltando) | cópia alterada | OK — 5 erros claros [Studio] |
+| E3 | Comprar melhoria | ShopBuy("Upgrade","FishingSpeed") no balcão | OK — 107→7, nível 0→1 [Studio] |
+| E4 | Melhoria sem saldo / stat inexistente / tipo errado | ShopBuy Luck (150) com 7; "NotAStat"; 5 | OK — recusados, saldo intacto [Studio] |
+| E5 | Simulação de progressão | `BalanceSim.report()` | Intermediate 2,6 min, Advanced 14,5 min, tudo maximizado 49 min; Mythical ~80 min no início, ~16 min no fim. **Progressão rápida demais — revisar com o Dono** |
+| E6 | Limite das melhorias | `apply` com Luck 5, Speed 99 níveis | OK — limitado a 0,20 / 3,0 [Studio] |
+| E7 | Nível máximo e requisito de vara pela UI | — | **[Pendente]** (lógica no servidor; não exercitado por falta de saldo) |
+| V1 | Modelos: 3/4 frente e trás, frente, lateral, topo | renders Blender | OK — proporções, rodas no chão, canos à frente [Blender] |
+| V2 | Escala e cores no mapa | 6 veículos no spawn | OK visualmente [Studio] |
+| V3 | Pivôs: cano aponta −Z, base no chão | Muzzle.WorldPosition, extents | OK — todos [Studio] |
+| V4 | Ícones no Bestiário / inventário | captura no Play | OK; não descobertos sem ícone [Studio] |
+| G1 | Garagem mostra o equipado | Equip truck | OK — 1 instância, troca sem sobras [Studio] |
+| G2 | Garagem após renascer | Health=0 | Falhou (PlayerGui limpo) → corrigido → OK [Studio] |
+| BT1 | Entrar na arena | prompt E no portão | OK — sentado, 2 veículos [Studio] |
+| BT2 | Controlar (W/D) | teclado | OK — Throttle/Steer chegam ao servidor, veículo anda e vira [Studio] |
+| BT3 | Aplicar dano | 3 tiros em linha limpa | OK — 337→~262 [Studio] |
+| BT4 | Receber dano | NPC atira | OK — barra e HUD atualizam [Studio] |
+| BT5 | Cobertura bloqueia tiro | contêiner entre os veículos | OK — sem dano [Studio] |
+| BT6 | Perder | vida a 0 | OK — DEFEAT, volta ao portão, sem recompensa, veículos removidos [Studio] |
+| BT7 | Vencer + recompensa única | spam de BattleFire a cada 0,35 s | OK — Victory, +70 uma vez, BattlesWon 0→1; cadência limitada pelo cooldown [Studio] |
+| BT8 | Sair no meio (Leave) | BattleLeave | OK — Defeat, +0 [Studio] |
+| BT9 | Morrer na batalha | Health=0 | OK — encerra e limpa [Studio] |
+| BT10 | Entrar sem veículo equipado | prompt | OK — recusado [Studio] |
+| BT11 | Tempo esgotado / sair do jogo | — | **[Pendente]** (código existe) |
+| BT12 | Duas batalhas simultâneas (2 jogadores) | Start Server | **[Pendente]** |
+| BT13 | Celular (joystick + botão FIRE) e gamepad | Device Simulator | **[Pendente]** |
+| BT14 | Equilíbrio da luta jogada por pessoa | — | **[Pendente]** — no teste parado o NPC venceu; cadência do NPC reduzida (×1,6) depois |

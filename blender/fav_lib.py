@@ -27,6 +27,10 @@ PALETTE = {
     "SignWhite": (250, 248, 244), "SignOrange": (255, 150, 30), "SignRed": (232, 52, 44), "Gold": (255, 190, 40),
     "Carbon": (38, 40, 48), "RodBlue": (36, 104, 214), "RodRed": (214, 28, 84), "Chrome": (214, 218, 228), "FishLine": (245, 245, 240),
     "FishBlue": (36, 118, 232), "FishDark": (22, 78, 186), "Steel": (196, 202, 214), "SignCharcoal": (54, 54, 62), "ShieldRed": (206, 40, 40),
+    "Tan": (204, 176, 120), "TanDark": (156, 130, 86), "Olive": (112, 128, 66), "OliveDark": (80, 94, 50),
+    "Canvas": (156, 146, 100), "SteelBlue": (104, 126, 142), "SteelBlueDark": (72, 90, 104),
+    "TankGreen": (88, 132, 72), "TankGreenDark": (62, 96, 54), "Gunmetal": (76, 80, 92), "GunmetalDark": (50, 52, 62),
+    "Headlight": (255, 236, 170),
 }
 FONT = "C:/Windows/Fonts/COOPBL.TTF"
 FONT_BOLD = "C:/Windows/Fonts/ariblk.ttf"  # heavy sans like the sign reference

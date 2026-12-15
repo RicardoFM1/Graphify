@@ -199,7 +199,7 @@ local function buildHud()
 		Visible = false,
 		Parent = root,
 	})
-	UI.stroke(C.PrimaryDark, 5).Parent = actionBtn
+	;(actionBtn:FindFirstChildOfClass("UIStroke") :: UIStroke).Thickness = 5
 	actionPulse = actionBtn:FindFirstChildOfClass("UIScale") :: UIScale -- UI.button's press scale, reused for the bite pulse
 	actionBtn.MouseButton1Down:Connect(function()
 		holding.button = true
@@ -219,9 +219,8 @@ local function buildHud()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(1, -102, 1, -74),
 		Size = UDim2.fromOffset(110, 36),
-		BackgroundColor3 = C.PanelDark,
+		BackgroundColor3 = C.Danger,
 		TextColor3 = C.Text,
-		Font = F.Bold,
 		TextSize = 15,
 		Text = "Cancel",
 		Visible = false,
@@ -229,7 +228,6 @@ local function buildHud()
 	}, function()
 		Remotes.FishingCancel:FireServer()
 	end)
-	UI.stroke(C.Stroke, 2).Parent = cancelBtn
 
 	statusPanel = UI.panel({
 		Name = "Status",
@@ -270,7 +268,7 @@ local function buildHud()
 	mg.pct = UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 144), Size = UDim2.fromOffset(80, 16), Font = F.Bold, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Parent = game_ })
 	local reelTrack = UI.new("Frame", { BackgroundColor3 = C.PanelDark, Position = UDim2.fromOffset(22, 164), Size = UDim2.new(1, -44, 0, 14), Parent = game_ }, { UI.corner(999) })
 	mg.reel = UI.new("Frame", { BackgroundColor3 = C.Success, Size = UDim2.fromScale(0.3, 1), Parent = reelTrack }, { UI.corner(999) })
-	UI.label({ Position = UDim2.fromOffset(22, 192), Size = UDim2.new(1, -44, 0, 22), RichText = true, Text = "<b>Hold</b> click, <b>REEL</b> or R2 to push the zone right — keep the marker inside it", TextSize = 14, TextColor3 = C.Muted, Parent = game_ })
+	UI.label({ Position = UDim2.fromOffset(22, 192), Size = UDim2.new(1, -44, 0, 22), RichText = true, Text = "<b>Hold</b> to reel — keep the marker in the zone", TextSize = 14, TextColor3 = C.Muted, Parent = game_ })
 end
 
 -- Reel minigame (client simulation; the server checks its timing) -----------------------

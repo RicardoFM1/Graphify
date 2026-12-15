@@ -1,12 +1,14 @@
 --!strict
--- Fishing Shop: buy rods and bait packs at the shop counter. Prices come from config only.
--- The counter gets a ProximityPrompt; the client opens the shop UI when it is triggered.
+-- Fishing Shop: buy rods, bait packs and rod upgrades at the shop counter. Prices come from config only.
+-- A Rod Seller NPC behind the counter carries the ProximityPrompt; the client opens the shop UI when it is triggered.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = ReplicatedStorage.Shared.Config
 local RodConfig = require(Config.RodConfig)
 local BaitConfig = require(Config.BaitConfig)
+local UpgradeConfig = require(Config.UpgradeConfig)
 local Remotes = require(script.Parent.Parent.Systems.Remotes)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local EconomyService = require(script.Parent.EconomyService)
@@ -59,10 +61,74 @@ local function onBuy(player: Player, kind: string, id: string)
 			d.EquippedBait = id
 		end
 		notify(player, `Bought {bait.PackSize}x {bait.Name}!`, "Success")
+	elseif kind == "Upgrade" then
+		local up = UpgradeConfig.ByStat[id]
+		if not up then
+			return
+		end
+		local level = d.Upgrades[id] or 0
+		if level >= #up.Costs then
+			return notify(player, `{up.Name} is maxed!`, "Error")
+		end
+		if UpgradeConfig.bestRodOrder(d.Rods) < up.RequiredRodOrder[level + 1] then
+			return notify(player, "Buy a better rod to unlock this level!", "Error")
+		end
+		if not EconomyService.trySpend(player, up.Costs[level + 1], "upgrade") then
+			return notify(player, "Not enough cash!", "Error")
+		end
+		d.Upgrades[id] = level + 1
+		notify(player, `{up.Name} upgraded to level {level + 1}!`, "Success")
 	else
 		return
 	end
 	PlayerDataService.push(player)
+end
+
+-- Rod seller NPC standing behind the counter, facing into the shop. Returns its root part
+-- (the shop prompt goes there) or nil if it could not be placed.
+local function spawnShopkeeper(at: BasePart): BasePart?
+	local shop = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Buildings") and workspace.Map.Buildings:FindFirstChild("Fishing_Shop")
+	if not shop then
+		return nil
+	end
+	local center = (shop :: Model):GetBoundingBox().Position
+	local away = Vector3.new(at.Position.X - center.X, 0, at.Position.Z - center.Z)
+	away = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
+	local spot = at.Position + away * 4
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { at }
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local hit = workspace:Raycast(spot + Vector3.new(0, 8, 0), Vector3.new(0, -30, 0), params)
+	if not hit then
+		return nil
+	end
+
+	local desc = Instance.new("HumanoidDescription")
+	desc.HeadColor = Color3.fromRGB(234, 184, 146)
+	desc.LeftArmColor, desc.RightArmColor = desc.HeadColor, desc.HeadColor
+	desc.TorsoColor = Color3.fromHex("#F2A541") -- shop orange
+	desc.LeftLegColor, desc.RightLegColor = Color3.fromHex("#2B3A55"), Color3.fromHex("#2B3A55")
+	local npc = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	npc.Name = "Shopkeeper"
+	local hum = npc:FindFirstChildOfClass("Humanoid") :: Humanoid
+	hum.DisplayName = "Rod Seller"
+	hum.NameDisplayDistance = 40
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	local root = npc:FindFirstChild("HumanoidRootPart") :: BasePart
+	root.Anchored = true
+	local pos = Vector3.new(spot.X, hit.Position.Y + hum.HipHeight + root.Size.Y / 2, spot.Z)
+	npc:PivotTo(CFrame.lookAt(pos, pos - away))
+	npc.Parent = workspace:FindFirstChild("Runtime") or workspace
+	local idle = Instance.new("Animation")
+	idle.AnimationId = "rbxassetid://507766388" -- Roblox default R15 idle
+	local ok, track = pcall(function()
+		return (hum:WaitForChild("Animator") :: Animator):LoadAnimation(idle)
+	end)
+	if ok and track then
+		track.Looped = true
+		track:Play()
+	end
+	return root
 end
 
 function ShopService.Init()
@@ -77,12 +143,12 @@ function ShopService.Start()
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "ShopPrompt"
-	prompt.ActionText = "Open Shop"
-	prompt.ObjectText = "Fishing Shop"
+	prompt.ActionText = "Shop"
+	prompt.ObjectText = "Rod Seller"
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt:SetAttribute("Action", "OpenShop")
-	prompt.Parent = counter
+	prompt.Parent = spawnShopkeeper(counter) or counter
 end
 
 return ShopService

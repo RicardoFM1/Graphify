@@ -10,7 +10,7 @@ local function inRange(v: any, limits: { number }): boolean
 	return type(v) == "number" and v == v and v >= limits[1] and v <= limits[2]
 end
 
-function Validate.check(c: { Rarity: any, Region: any, Vehicle: any, Rod: any, Economy: any, Bait: any, Fishing: any }): { string }
+function Validate.check(c: { Rarity: any, Region: any, Vehicle: any, Rod: any, Economy: any, Bait: any, Fishing: any, Upgrade: any, Battle: any }): { string }
 	local errors = {}
 	local function err(msg: string)
 		table.insert(errors, msg)
@@ -132,20 +132,46 @@ function Validate.check(c: { Rarity: any, Region: any, Vehicle: any, Rod: any, E
 		err("Fishing: BiteWaitMin/Max invalid")
 	end
 
+	-- Upgrades: known stat, matching cost/requirement lengths, increasing costs
+	if c.Upgrade then
+		for _, u in c.Upgrade.List do
+			local tag = `Upgrade '{u.Stat}'`
+			if not c.Rod.StatLimits[u.Stat] then err(`{tag}: unknown rod stat`) end
+			if not inRange(u.PerLevel, { 0, 1 }) or u.PerLevel <= 0 then err(`{tag}: invalid PerLevel`) end
+			if #u.Costs == 0 or #u.Costs ~= #u.RequiredRodOrder then err(`{tag}: Costs and RequiredRodOrder lengths differ`) end
+			for i, cost in u.Costs do
+				if not inRange(cost, { 1, math.huge }) or cost ~= math.floor(cost) or (i > 1 and cost <= u.Costs[i - 1]) then
+					err(`{tag}: Costs[{i}] invalid or not increasing`)
+				end
+			end
+		end
+	end
+
+	-- Battle: a reward for every rarity an NPC can have
+	if c.Battle then
+		for _, r in c.Rarity.List do
+			if not inRange(c.Battle.Reward[r.Id], { 0, math.huge }) then
+				err(`Battle.Reward missing or invalid for rarity '{r.Id}'`)
+			end
+		end
+	end
+
 	return errors
 end
 
--- Checks the real config modules next to this one.
-function Validate.checkAll(): { string }
+-- Checks the real config modules next to this one; the vehicle catalog is server-only, so the server passes it.
+function Validate.checkAll(vehicleCatalog: any): { string }
 	local folder = script.Parent
 	return Validate.check({
 		Rarity = require(folder.RarityConfig),
 		Region = require(folder.RegionConfig),
-		Vehicle = require(folder.VehicleCatalog),
+		Vehicle = vehicleCatalog,
 		Rod = require(folder.RodConfig),
 		Economy = require(folder.EconomyConfig),
 		Bait = require(folder.BaitConfig),
 		Fishing = require(folder.FishingConfig),
+		Upgrade = require(folder.UpgradeConfig),
+		Battle = require(folder.BattleConfig),
 	})
 end
 

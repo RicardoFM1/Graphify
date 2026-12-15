@@ -1,7 +1,7 @@
 # PROJECT_STATUS — Fish a Vehicle
 
 **Data da auditoria:** 2026-12-15
-**Fase atual (CLAUDE.md §21):** Fase 2 (Ambiente) feita; **Fase 1 (Fundação) concluída em 2026-12-15** (F-01 a F-07, ver CHANGELOG.md e TEST_PLAN.md). Fase 3 (Pesca) implementada com iscas e loja (2026-12-15); pendentes: teste humano do minigame, celular e multiplayer.
+**Fase atual (CLAUDE.md §21):** Fases 1–6 implementadas e testadas no Studio com 1 jogador (2026-12-15). Fase 4 completa (6 modelos, ícones, garagem 3D); Fase 5 (melhorias, simulação — revisão de balanceamento com o Dono pendente); Fase 6 (arena PvE: controle, NPC, combate, recompensas). Próximas: Fase 7 (responsividade/celular, U-01 componentes, U-06) e Fase 8 (multiplayer, persistência, segurança, desempenho). Pendências antigas: teste humano do minigame, celular e 2 jogadores.
 
 Legenda de verificação (CLAUDE.md §2.3):
 **[Insp]** verificado por inspeção · **[Studio]** testado no Roblox Studio · **[Não testado]**
@@ -17,7 +17,7 @@ Legenda de verificação (CLAUDE.md §2.3):
 | RemoteEvents / RemoteFunctions | `GetProfile` (RemoteFunction) com validação e rate limit [Studio] |
 | Interface (UI) | HUD, pesca/minigame, revelação da captura, loja (código em `src/client`) [Studio, 1 resolução] |
 | Persistência (DataStore) | PlayerDataService com trava de sessão, autosave, BindToClose [Studio]. Acesso de API do Studio **ligado** |
-| Modelos de veículos | **Inexistente** (só referências em `references/`) |
+| Modelos de veículos | 6 modelos em `ServerStorage.VehicleModels` (asset 117364752120172), ícones no catálogo [Studio] |
 | Vara de pesca (ferramenta) | 3 varas Blender → Tools em `ServerStorage.Rods` (asset 105242985754001) [Studio] |
 | Controle de versão | git (local, sem remoto) |
 | Documentos de controle | PROJECT_STATUS, TASKS, CHANGELOG, TEST_PLAN |
@@ -134,13 +134,20 @@ O que existe e serve ao MVP:
 - Novos serviços: ModuleScript em `src/server/Services` com `Init()`/`Start()`; carregado automaticamente pelo Bootstrap.
 - Limitação de teste: `require` executado pelo MCP cria uma cópia separada dos módulos — testes de estado em jogo devem passar por remotes ou pelo DataStore.
 
+### Decisões e limitações das Fases 4–6
+- Modelos só em ServerStorage; o cliente recebe uma cópia apenas do veículo equipado (PlayerGui) para a garagem.
+- Pipeline de veículos: `build_vehicles.py` → GLB → Open Cloud → `insert_asset` como `ServerStorage.FAV_Vehicles_Import` → `tools/assemble_vehicles.luau` (empacotado como ModuleScript em `content/fav_tool.rbxmx` e chamado por `require`).
+- Batalha: veículos ancorados e movidos pelo servidor (sem física); torre mira sozinha; o jogador só dirige e pede o tiro. Arena compartilhada por até 4 batalhas.
+
 ### Decisões e limitações da Fase 3
 - Minigame roda no cliente; o servidor só valida plausibilidade de tempo (marcado `shortcut:` no FishingService).
 - Outros jogadores não veem a boia/linha de quem pesca (efeitos só locais).
-- O catálogo de veículos ainda está em ReplicatedStorage; o cliente não o usa (a captura envia os dados), mas para cumprir §8.1 ele deve ir para o servidor junto com o Bestiário (V-06).
+- Catálogo de veículos agora só no servidor (`ServerScriptService.Server.Config.VehicleCatalog`); o cliente recebe a vista filtrada por `GetCatalog`.
 - Arte do veículo no cartão é um emblema provisório até os ícones (V-03).
 - Asset de varas inserido como pacote e desvinculado (as Tools em ServerStorage são cópias locais).
 
 ## 9. Próxima etapa
 
-Testar o minigame jogando (você), celular e 2 jogadores; depois Fase 4: InventoryService completo (equipar/vender) e modelos dos veículos (V-02).
+1. Revisão de balanceamento com o Dono (TEST_PLAN E5, BT14): a simulação mostra progressão completa em ~49 min.
+2. Fase 8 parcial já possível: teste com 2 jogadores (Start Server) cobrindo pesca, garagem e duas batalhas simultâneas.
+3. Fase 7: celular/tablet/gamepad em todas as telas (Device Simulator), leaderboard funcional (A-01).

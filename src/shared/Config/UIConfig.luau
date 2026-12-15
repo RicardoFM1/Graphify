@@ -20,11 +20,13 @@ return table.freeze({
 		Special = hex("#A77BEB"),
 		Coin = hex("#F5B83D"),
 	}),
+	-- FontFace values (UI.new maps `Font = <Font>` to FontFace); built-in Roblox font families
 	Fonts = table.freeze({
-		Title = Enum.Font.FredokaOne,
-		Body = Enum.Font.GothamMedium,
-		Bold = Enum.Font.GothamBold,
+		Title = Font.new("rbxasset://fonts/families/LuckiestGuy.json"),
+		Body = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Bold),
+		Bold = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Heavy),
 	}),
+	TextScale = 1.2, -- global multiplier on label/button TextSize
 	Radius = 14,
 	StrokeThickness = 2,
 	DesignSize = Vector2.new(1280, 720), -- layouts are authored at this size and scaled by UIScale

@@ -19,6 +19,8 @@ function UI.new(class: string, props: { [string]: any }?, children: { Instance }
 	for k, v in props or {} do
 		if k == "Parent" then
 			parent = v
+		elseif k == "Font" and typeof(v) == "Font" then
+			(inst :: any).FontFace = v
 		else
 			(inst :: any)[k] = v
 		end
@@ -68,7 +70,7 @@ function UI.label(props: { [string]: any }): TextLabel
 	props.BackgroundTransparency = props.BackgroundTransparency or 1
 	props.Font = props.Font or F.Body
 	props.TextColor3 = props.TextColor3 or C.Text
-	props.TextSize = props.TextSize or 16
+	props.TextSize = (props.TextSize or 16) * UIConfig.TextScale
 	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
 	return UI.new("TextLabel", props)
 end
@@ -80,12 +82,20 @@ function UI.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	props.AutoButtonColor = false
 	props.BorderSizePixel = 0
 	props.Font = props.Font or F.Title
-	props.TextSize = props.TextSize or 20
+	props.TextSize = (props.TextSize or 20) * UIConfig.TextScale
 	props.TextColor3 = props.TextColor3 or C.Background
 	local radius = props.Radius -- our option, not a TextButton property
 	props.Radius = nil
 	local b = UI.new("TextButton", props)
 	UI.corner(radius).Parent = b
+	-- highlight: glossy top-to-bottom shading + darker outline of the fill
+	UI.new("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190)),
+		Parent = b,
+	})
+	local h0, s0, v0 = fill:ToHSV()
+	UI.stroke(Color3.fromHSV(h0, s0, v0 * 0.6), 3).Parent = b
 	local scale = UI.new("UIScale", { Parent = b })
 	b:SetAttribute("Fill", fill)
 	local function shade(k: number)
@@ -123,6 +133,8 @@ end
 function UI.setButtonColor(b: TextButton, color: Color3)
 	b:SetAttribute("Fill", color)
 	b.BackgroundColor3 = color
+	local h, s, v = color:ToHSV()
+	;(b:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = Color3.fromHSV(h, s, v * 0.6)
 end
 
 -- ScreenGui whose content is authored at UIConfig.DesignSize and scaled to the viewport.
@@ -130,7 +142,7 @@ function UI.screen(name: string, displayOrder: number?): (ScreenGui, Frame)
 	local gui = UI.new("ScreenGui", {
 		Name = name,
 		ResetOnSpawn = false,
-		IgnoreGuiInset = true,
+		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, -- keep clear of Roblox's top bar (menu/chat)
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		DisplayOrder = displayOrder or 0,
 		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),

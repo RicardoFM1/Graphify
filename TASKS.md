@@ -124,32 +124,32 @@ ServerStorage:       PropLibrary, VehicleModels
 - Adicionar referências para Military Truck e Humvee em `references/`.
 - CA: pelo menos uma imagem de cada.
 
-**V-02 · Modelos dos 6 veículos (Blender)**
+**[x] V-02 · Modelos dos 6 veículos (Blender)** (`blender/build_vehicles.py`, asset 117364752120172; ver TEST_PLAN V1–V3)
 - Dep: F-05 (e V-01 para caminhão/Humvee)
 - Light Tank, Heavy Tank, APC, Military Truck, Humvee, IFV. Low-poly estilizado, genérico, peças separadas (Body, Turret, Cannon, LeftTrack/RightTrack ou Wheels), origem no chão, escala em studs. **Um veículo por tarefa** (V-02a…V-02f).
 - CA (cada): inspeção 3/4, frente, traseira, laterais, topo; torre gira em torno do eixo certo no Studio; tris dentro do orçamento definido em F-05.
 
-**V-03 · Ícones dos veículos**
+**[x] V-03 · Ícones dos veículos** (`blender/render_icons.py`; legibilidade em 64×64 não medida)
 - Dep: V-02
 - Ícones gerados (ViewportFrame ou render) consistentes com o estilo dos ícones de referência.
 - CA: ícone legível em 64×64 e 128×128.
 
-**V-04 · InventoryService**
+**[x] V-04 · InventoryService**
 - Dep: F-07, F-05
 - Instâncias com ID único (definição × instância × posse × equipado), adicionar/remover/equipar/desequipar/vender, duplicatas, proibir vender equipado.
 - CA: cenários de CLAUDE.md §17.4 passam, incluindo reconexão.
 
-**V-05 · Garagem (exibição 3D)**
+**[x] V-05 · Garagem (exibição 3D)** (VehicleService + GarageController)
 - Dep: V-02, V-04, U-01
 - Veículo equipado aparece no turntable da garagem (por jogador, no cliente) e a GarageUI mostra estatísticas e equipar.
 - CA: trocar o veículo equipado atualiza a garagem sem sobrar instâncias.
 
-**V-06 · Bestiário (serviço)**
+**[x] V-06 · Bestiário (serviço)**
 - Dep: F-07, F-05, P-04
 - Descobertas no perfil (VehicleId → primeira captura, total), gravadas pelo servidor na captura; o cliente recebe só silhueta/raridade/região dos não descobertos.
 - CA: captura nova marca descoberta; vender o veículo não remove a descoberta; persiste após reconectar; cliente não recebe nome/atributos de veículos não descobertos.
 
-**V-07 · BestiaryUI**
+**[~] V-07 · BestiaryUI** (ícones feitos; falta celular)
 - Dep: V-06, U-01, V-03
 - Grade de todo o catálogo por região, silhuetas "???" para não descobertos, progresso X/Y, detalhes com estatísticas de captura. O inventário (U-03) mostra só veículos possuídos.
 - CA: progresso confere com o perfil; funciona em PC e celular.
@@ -157,25 +157,25 @@ ServerStorage:       PropLibrary, VehicleModels
 ### Fase 5 — Economia
 
 **[~] E-01 · EconomyService** (reward/trySpend feitos) — Dep: F-07. Moeda única; funções centrais de recompensa, compra, venda e validação de saldo. CA: §17.5 (sem saldo negativo, transações simultâneas consistentes).
-**E-02 · Venda de veículos** — Dep: E-01, V-04. CA: valor vem do catálogo; vender equipado é recusado.
-**[~] E-03 · Loja de varas** (compra de varas e iscas no balcão feita; UI de melhorias pendente) — Dep: E-01, P-02, U-01. Interação no balcão (`Shop_Counter`) + ShopUI. CA: compra sem saldo recusada; compra válida persiste.
-**E-04 · Melhorias** — Dep: E-01, F-05. Custo, nível, benefício, limite, requisito. CA: não passa do nível máximo; efeito aparece no sorteio/minigame.
-**E-05 · Simulação de balanceamento** — Dep: P-04, E-04. Script de simulação de progressão (tempo até cada vara/raridade). CA: relatório gerado e revisado com o Dono.
+**[x] E-02 · Venda de veículos** — Dep: E-01, V-04. CA: valor vem do catálogo; vender equipado é recusado.
+**[x] E-03 · Loja de varas** (varas, iscas e melhorias) — Dep: E-01, P-02, U-01. Interação no balcão (`Shop_Counter`) + ShopUI. CA: compra sem saldo recusada; compra válida persiste.
+**[x] E-04 · Melhorias** (UpgradeConfig + loja; nível máximo/requisito pela UI ainda não exercitados) — Dep: E-01, F-05. Custo, nível, benefício, limite, requisito. CA: não passa do nível máximo; efeito aparece no sorteio/minigame.
+**[~] E-05 · Simulação de balanceamento** (BalanceSim feito; **revisão com o Dono pendente**: progressão completa em ~49 min) — Dep: P-04, E-04. Script de simulação de progressão (tempo até cada vara/raridade). CA: relatório gerado e revisado com o Dono.
 
 ### Fase 6 — Batalha PvE
 
-**B-01 · Controle de veículo** — Dep: V-02, F-06. Dirigir (teclado/toque/gamepad), girar torre. CA: dirigir na arena sem atravessar paredes ou cair do mapa.
-**B-02 · Vida e dano** — Dep: B-01. Projéteis/dano validados no servidor; cooldown por veículo. CA: dano do cliente nunca é aceito diretamente.
-**B-03 · NPC adversário** — Dep: B-02. IA simples (patrulha, mira, atira). CA: NPC derrota e é derrotável.
-**B-04 · Fluxo da arena** — Dep: B-03, V-04. Selecionar veículo → entrar → combate → vitória/derrota → recompensa única → retorno ao mapa. CA: §17.6 completo, inclusive sair no meio e recompensas duplicadas.
+**[x] B-01 · Controle de veículo** (VehicleSeat; celular/gamepad não testados) — Dep: V-02, F-06. Dirigir (teclado/toque/gamepad), girar torre. CA: dirigir na arena sem atravessar paredes ou cair do mapa.
+**[x] B-02 · Vida e dano** — Dep: B-01. Projéteis/dano validados no servidor; cooldown por veículo. CA: dano do cliente nunca é aceito diretamente.
+**[x] B-03 · NPC adversário** (equilíbrio por pessoa pendente) — Dep: B-02. IA simples (patrulha, mira, atira). CA: NPC derrota e é derrotável.
+**[~] B-04 · Fluxo da arena** (falta: tempo esgotado, sair do jogo, 2 jogadores) — Dep: B-03, V-04. Selecionar veículo → entrar → combate → vitória/derrota → recompensa única → retorno ao mapa. CA: §17.6 completo, inclusive sair no meio e recompensas duplicadas.
 
 ### Fase 7 — Interface
 
 **U-01 · Design system** — Dep: F-04. `UIConfig` (cores, fontes, raios, bordas, tempos de animação) e componentes base (PrimaryButton, Modal, CurrencyDisplay, RarityBadge, ProgressBar, Notification). Decidir com o Dono a paleta (UI_UX_VFX_GUIDE escuro × referência saturada estilo simulator). CA: página de teste com todos os componentes em 1920×1080, 1366×768 e celular.
 **U-02 · HUD** — Dep: U-01, E-01. Dinheiro, vara atual, botões de inventário/loja. CA: atualiza em tempo real; não cobre controles móveis.
-**U-03 · InventoryUI** — Dep: U-01, V-03, V-04. Grade, raridade, quantidade, filtros, detalhes. CA: §17.4 "atualizar interface".
+**[~] U-03 · InventoryUI** (grade, raridade, quantidade, filtro, detalhes feitos; falta celular e ícones) — Dep: U-01, V-03, V-04. Grade, raridade, quantidade, filtros, detalhes. CA: §17.4 "atualizar interface".
 **U-04 · ShopUI / UpgradeUI** — Dep: U-01, E-03, E-04.
-**U-05 · BattleUI** — Dep: U-01, B-04.
+**[x] U-05 · BattleUI** (1 resolução) — Dep: U-01, B-04.
 **U-06 · Responsividade** — Dep: U-02…U-05. CA: todas as telas testadas nas resoluções de UI_UX_VFX_GUIDE §11.
 
 ### Fase 2 — Ambiente (pendências)
@@ -204,8 +204,11 @@ ServerStorage:       PropLibrary, VehicleModels
 - PvP, trocas, eventos, missões diárias, conquistas, leaderboards globais.
 
 ## Bugs / pendências conhecidas
+- [ ] Revisar com o Dono a economia (TEST_PLAN E5) e a dificuldade do NPC (BT14) — ajustar só `EconomyConfig`/`FishingConfig`/`UpgradeConfig`/`BattleConfig`
+- [ ] Veículos espelhados pelo importador: `LeftTrack` fica à direita no Studio (só nome; visual simétrico)
+- [ ] Batalhas simultâneas compartilham a arena: veículos de batalhas diferentes atravessam-se (sem colisão entre batalhas)
 - [ ] Pesca: teste humano do minigame (equilíbrio), celular/gamepad, 2 jogadores (TEST_PLAN U2–U4)
-- [ ] Mover VehicleCatalog para o servidor (§8.1) junto com V-06
+- [x] Mover VehicleCatalog para o servidor (§8.1) junto com V-06
 - [ ] Fase 1: testar dois servidores disputando o mesmo perfil e saída durante o carregamento (TEST_PLAN F15–F17)
 - [x] P1 API Services desligado (→ F-01) — ligado
 - [ ] P3 Reiniciar o Studio (aviso do plugin Assistant)

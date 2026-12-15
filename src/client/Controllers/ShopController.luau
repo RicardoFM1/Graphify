@@ -1,5 +1,5 @@
 --!strict
--- Fishing Shop panel: opens from the counter's ProximityPrompt, lists rods and bait packs.
+-- Fishing Shop panel: opens from the counter's ProximityPrompt, lists rods, bait packs and rod upgrades.
 -- Buying only sends a request; prices, ownership and cash are checked by ShopService.
 
 local Players = game:GetService("Players")
@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = ReplicatedStorage.Shared.Config
 local RodConfig = require(Config.RodConfig)
 local BaitConfig = require(Config.BaitConfig)
+local UpgradeConfig = require(Config.UpgradeConfig)
 local UIConfig = require(Config.UIConfig)
 local UI = require(script.Parent.Parent.UI)
 local State = require(script.Parent.Parent.State)
@@ -40,6 +41,7 @@ local function row(order: number, color: Color3, title: string, sub: string, btn
 		Parent = r,
 	}, onClick)
 	b.Active = enabled
+	b.TextWrapped = true
 	b.AutoButtonColor = false
 end
 
@@ -80,6 +82,27 @@ local function render()
 		row(10 + bait.Order, bait.Color, title, sub, `x{bait.PackSize} · 💰 {UI.formatNumber(bait.Price)}`, if afford then C.Success else C.Stroke, afford, function()
 			Remotes.ShopBuy:FireServer("Bait", bait.Id)
 		end)
+	end
+	section(20, "Upgrades")
+	local now = UpgradeConfig.apply(s.EquippedRod, s.Upgrades)
+	local bestOrder = UpgradeConfig.bestRodOrder(s.Rods)
+	for _, up in UpgradeConfig.List do
+		local level = s.Upgrades[up.Stat] or 0
+		local max = #up.Costs
+		local title = `{up.Name}  <font color="#9AA4B2" size="14">Lv {level}/{max}</font>`
+		local sub = string.format("%s<br/>+%.3g per level · now %.3g", up.Description, up.PerLevel, (now :: any)[up.Stat])
+		if level >= max then
+			row(20 + up.Order, C.Secondary, title, sub, "MAX", C.Stroke, false, function() end)
+		elseif bestOrder < up.RequiredRodOrder[level + 1] then
+			local need = RodConfig.List[up.RequiredRodOrder[level + 1]]
+			row(20 + up.Order, C.Secondary, title, sub, `🔒 {need and need.Name or "Better rod"}`, C.Stroke, false, function() end)
+		else
+			local cost = up.Costs[level + 1]
+			local afford = s.Cash >= cost
+			row(20 + up.Order, C.Secondary, title, sub, `💰 {UI.formatNumber(cost)}`, if afford then C.Success else C.Stroke, afford, function()
+				Remotes.ShopBuy:FireServer("Upgrade", up.Stat)
+			end)
+		end
 	end
 end
 
@@ -128,7 +151,6 @@ function ShopController.Init()
 		TextSize = 22,
 		Parent = header,
 	}, ShopController.close)
-	UI.stroke(Color3.new(1, 1, 1), 3, 0.3).Parent = close
 
 	list = UI.new("ScrollingFrame", {
 		BackgroundTransparency = 1,

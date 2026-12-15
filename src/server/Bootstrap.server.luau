@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Validate = require(ReplicatedStorage.Shared.Config.Validate)
 
-local errors = Validate.checkAll()
+local errors = Validate.checkAll(require(script.Parent.Config.VehicleCatalog))
 if #errors > 0 then
 	error("[Bootstrap] Invalid config, server not started:\n  " .. table.concat(errors, "\n  "))
 end

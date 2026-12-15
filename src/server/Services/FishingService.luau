@@ -14,10 +14,11 @@ local ServerStorage = game:GetService("ServerStorage")
 local Config = ReplicatedStorage.Shared.Config
 local FishingConfig = require(Config.FishingConfig)
 local RodConfig = require(Config.RodConfig)
+local UpgradeConfig = require(Config.UpgradeConfig)
 local BaitConfig = require(Config.BaitConfig)
 local RarityConfig = require(Config.RarityConfig)
 local RegionConfig = require(Config.RegionConfig)
-local VehicleCatalog = require(Config.VehicleCatalog)
+local VehicleCatalog = require(script.Parent.Parent.Config.VehicleCatalog)
 local Systems = script.Parent.Parent.Systems
 local Remotes = require(Systems.Remotes)
 local CatchRoll = require(Systems.CatchRoll)
@@ -162,8 +163,10 @@ end
 
 local function rodStats(player: Player): RodConfig.RodStats
 	local profile = PlayerDataService.get(player)
-	local rod = RodConfig.ById[profile and profile.Data.EquippedRod or RodConfig.StarterRod]
-	return rod.Stats -- upgrades (TASKS E-04) will add here, clamped to RodConfig.StatLimits
+	if not profile then
+		return RodConfig.ById[RodConfig.StarterRod].Stats
+	end
+	return UpgradeConfig.apply(profile.Data.EquippedRod, profile.Data.Upgrades)
 end
 
 -- Rod tool ------------------------------------------------------------------
@@ -183,7 +186,8 @@ local function giveRod(player: Player)
 	end
 	local template = rodTemplate(profile.Data.EquippedRod)
 	if template then
-		template:Clone().Parent = backpack
+		-- straight into the character = equipped (no Roblox hotbar; the HUD rod button holsters it)
+		template:Clone().Parent = player.Character
 	else
 		warn(`[Fishing] No rod tool for '{profile.Data.EquippedRod}' in ServerStorage.Rods`)
 	end
@@ -309,6 +313,7 @@ local function onReelResult(player: Player, success: boolean)
 		Name = def.Name,
 		Rarity = def.Rarity,
 		Category = def.Category,
+		Icon = def.Icon,
 		Region = RegionConfig.ById[def.Region].DisplayName,
 		Description = def.Description,
 		SellValue = def.SellValue,

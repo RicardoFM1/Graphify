@@ -1,6 +1,6 @@
 --!strict
 -- "YOU CAUGHT" card (references/ui_concept/02_Catch.png). Shows only what the server sent
--- in the Success payload. Vehicle art is a category emblem until icons exist (TASKS V-03).
+-- in the Success payload. Vehicle art is the icon from the payload (category text as fallback).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -84,7 +84,7 @@ function CatchRevealController.show(p: any)
 		UI.label({ Size = UDim2.fromScale(1, 1), Text = "NEW!", Font = F.Bold, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Parent = badge })
 	end
 
-	-- emblem (placeholder art)
+	-- emblem: rarity disc behind the vehicle icon
 	local emblem = UI.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 62),
@@ -97,7 +97,11 @@ function CatchRevealController.show(p: any)
 		Rotation = 90,
 		Parent = emblem,
 	})
-	UI.label({ Size = UDim2.fromScale(1, 1), Text = string.upper(p.Category or ""), Font = F.Title, TextSize = 30, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = C.Background, Parent = emblem })
+	if p.Icon and p.Icon ~= "" then
+		UI.new("ImageLabel", { BackgroundTransparency = 1, Image = p.Icon, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.35, 1.35), ZIndex = 2, Parent = emblem })
+	else
+		UI.label({ Size = UDim2.fromScale(1, 1), Text = string.upper(p.Category or ""), Font = F.Title, TextSize = 30, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = C.Background, Parent = emblem })
+	end
 	local rays = UI.new("Frame", { -- rotating sparkle ring for Epic and above
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -150,7 +154,10 @@ function CatchRevealController.show(p: any)
 end
 
 function CatchRevealController.Init()
-	local _, r = UI.screen("CatchReveal", 10)
+	local gui, r = UI.screen("CatchReveal", 10)
+	-- the dim overlay covers the whole screen, top bar included
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.IgnoreGuiInset = true
 	root = r
 end
 

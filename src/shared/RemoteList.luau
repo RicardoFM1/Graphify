@@ -12,12 +12,18 @@ return table.freeze({
 		"EquipBait", -- (baitId: string, "" = none)
 		"EquipRod", -- (rodId: string)
 		"ShopBuy", -- (kind: "Rod" | "Bait", id: string)
+		"EquipVehicle", -- (uid: string, "" = unequip)
+		"SellVehicle", -- (uid: string)
+		"BattleFire", -- ()
+		"BattleLeave", -- ()
 		-- server -> client
 		"FishingState", -- ({ State: string, ... })
 		"ProfileChanged", -- (snapshot)
 		"Notify", -- (text: string, kind: string)
+		"BattleState", -- ({ State = "Started" | "Health" | "Ended", ... })
 	}),
 	Functions = table.freeze({
 		"GetProfile", -- client-safe snapshot of the caller's own profile
+		"GetCatalog", -- bestiary view: full data only for vehicles the caller discovered
 	}),
 })

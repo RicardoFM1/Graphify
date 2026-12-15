@@ -21,6 +21,7 @@ local HudController = {}
 local root: Frame
 local toastStack: Frame
 local currentSpot: BasePart? = nil
+local player = Players.LocalPlayer
 
 -- Toasts ---------------------------------------------------------------------
 
@@ -96,15 +97,9 @@ end
 -- Rod card + bait chip + bait picker -----------------------------------------------
 
 local rodName: TextLabel
-local rodStats: TextLabel
 local baitDot: Frame
 local baitText: TextLabel
 local picker: Frame
-
-local function fmtStats(s: RodConfig.RodStats): string
-	return string.format("Speed <b>x%.2g</b>   Luck <b>+%d%%</b>   Reel <b>x%.2g</b>   Power <b>x%.2g</b>",
-		s.FishingSpeed, math.floor(s.Luck * 100 + 0.5), s.ReelStrength, s.FishingPower)
-end
 
 local function baitLine(b: BaitConfig.BaitDef): string
 	return string.format("+%d%% luck · bites x%.2g", math.floor(b.Luck * 100 + 0.5), b.BiteSpeed)
@@ -150,26 +145,40 @@ local function buildRodCard()
 		Name = "RodCard",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -22),
-		Size = UDim2.fromOffset(560, 78),
+		Size = UDim2.fromOffset(480, 78),
 		BackgroundColor3 = C.PanelDark,
 		Parent = root,
 	})
-	local icon = UI.new("Frame", {
-		BackgroundColor3 = C.Panel,
-		Position = UDim2.fromOffset(14, 13),
-		Size = UDim2.fromOffset(52, 52),
+	-- the Roblox backpack is disabled, so this button equips / holsters the rod
+	UI.button({
+		Name = "RodButton",
+		Position = UDim2.fromOffset(12, 11),
+		Size = UDim2.fromOffset(56, 56),
+		BackgroundColor3 = C.Success,
+		Text = "🎣",
+		TextSize = 28,
 		Parent = card,
-	}, { UI.corner(12), UI.stroke(C.Success, 2) })
-	UI.label({ Size = UDim2.fromScale(1, 1), Text = "🎣", TextSize = 28, TextXAlignment = Enum.TextXAlignment.Center, Parent = icon })
-	rodName = UI.label({ Position = UDim2.fromOffset(80, 12), Size = UDim2.fromOffset(250, 28), Font = F.Title, TextSize = 22, Parent = card })
-	rodStats = UI.label({ Position = UDim2.fromOffset(80, 42), Size = UDim2.fromOffset(300, 22), TextSize = 13, TextColor3 = C.Muted, RichText = true, Parent = card })
+	}, function()
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local backpack = player:FindFirstChildOfClass("Backpack")
+		local held = player.Character and player.Character:FindFirstChildOfClass("Tool")
+		if hum and held then
+			hum:UnequipTools()
+		elseif hum and backpack then
+			local t = backpack:FindFirstChildOfClass("Tool")
+			if t then
+				hum:EquipTool(t)
+			end
+		end
+	end)
+	rodName = UI.label({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 82, 0.5, 0), Size = UDim2.fromOffset(280, 34), Font = F.Title, TextSize = 24, Parent = card })
 
 	local chip = UI.button({
 		Name = "BaitChip",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -14, 0.5, 0),
 		Size = UDim2.fromOffset(160, 52),
-		BackgroundColor3 = C.Panel,
+		BackgroundColor3 = C.Secondary,
 		Text = "",
 		Parent = card,
 	}, function()
@@ -178,10 +187,8 @@ local function buildRodCard()
 			refreshPicker()
 		end
 	end)
-	UI.stroke(C.Stroke, 2).Parent = chip
-	UI.label({ Position = UDim2.fromOffset(12, 5), Size = UDim2.fromOffset(120, 16), Text = "BAIT", Font = F.Bold, TextSize = 11, TextColor3 = C.Muted, Parent = chip })
-	baitDot = UI.new("Frame", { Position = UDim2.fromOffset(12, 25), Size = UDim2.fromOffset(16, 16), Parent = chip }, { UI.corner(999) })
-	baitText = UI.label({ Position = UDim2.fromOffset(34, 22), Size = UDim2.new(1, -40, 0, 22), Font = F.Bold, TextSize = 15, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd, Parent = chip })
+	baitDot = UI.new("Frame", { Position = UDim2.fromOffset(12, 18), Size = UDim2.fromOffset(18, 18), Parent = chip }, { UI.corner(999), UI.stroke(Color3.new(1, 1, 1), 2) })
+	baitText = UI.label({ Position = UDim2.fromOffset(38, 0), Size = UDim2.new(1, -44, 1, 0), Font = F.Bold, TextSize = 15, TextColor3 = C.Background, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd, Parent = chip })
 
 	picker = UI.panel({
 		Name = "BaitPicker",
@@ -198,12 +205,11 @@ local function render(s: any)
 	local rod = RodConfig.ById[s.EquippedRod]
 	if rod then
 		rodName.Text = rod.Name
-		rodStats.Text = fmtStats(rod.Stats)
 	end
 	local bait = BaitConfig.ById[s.EquippedBait]
 	if bait then
 		baitDot.BackgroundColor3 = bait.Color
-		baitText.Text = `{bait.Name} <font color="#9AA4B2">x{s.Baits[bait.Id] or 0}</font>`
+		baitText.Text = `{bait.Name} x{s.Baits[bait.Id] or 0}`
 	else
 		baitDot.BackgroundColor3 = C.Stroke
 		baitText.Text = "No bait"
@@ -265,7 +271,6 @@ function HudController.Start()
 	end)
 
 	-- nearest fishing spot (tags replicate, and only streamed-in spots matter)
-	local player = Players.LocalPlayer
 	task.spawn(function()
 		while true do
 			local char = player.Character
@@ -283,7 +288,8 @@ function HudController.Start()
 				end
 			end
 			currentSpot = best
-			locationLabel.Text = if best then `📍 {best:GetAttribute("DisplayName")}` else "Find a fishing spot on the docks"
+			locationLabel.Text = if best then `📍 {best:GetAttribute("DisplayName")}` else ""
+			locationLabel.Parent.Visible = best ~= nil
 			task.wait(0.3)
 		end
 	end)
