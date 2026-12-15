@@ -203,7 +203,7 @@ local function renderInventoryDetail(s: any, g: any?)
 	local y = detailHeader(def.Name, def.Rarity, `{def.Category} · {def.Region}`)
 	UI.label({ Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 40), Text = def.Description, TextSize = 13, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = detail })
 	y = detailStats(y + 48, def.Stats)
-	UI.label({ Position = UDim2.fromOffset(0, y + 4), Size = UDim2.new(1, 0, 0, 20), Text = `Owned <b>x{g.count}</b>   ·   Sells for <b>💰 {UI.formatNumber(def.SellValue)}</b>`, RichText = true, TextSize = 14, Parent = detail })
+	UI.label({ Position = UDim2.fromOffset(0, y + 4), Size = UDim2.new(1, 0, 0, 20), Text = `Owned <b>x{g.count}</b>   ·   Sells for <b>{UI.formatNumber(def.SellValue)}</b> coins`, RichText = true, TextSize = 14, Parent = detail })
 	y += 34
 	if g.equippedUid then
 		actionButton(y, "Unequip", C.Secondary, true, function()
@@ -330,7 +330,7 @@ function render()
 	titleLabel.Text = tab
 	for name, b in tabButtons do
 		UI.setButtonColor(b, if name == tab then C.Background else C.PrimaryDark)
-		b.TextColor3 = if name == tab then C.Primary else C.Background
+		b.TextColor3 = if name == tab then C.Primary else C.ButtonText
 	end
 	filterButton.Text = if rarityFilter == 0 then "All rarities" else RarityConfig.List[rarityFilter].DisplayName
 	if not s or not catalog then
@@ -372,8 +372,9 @@ function InventoryController.open(which: string)
 	if not panel.Visible then
 		panel.Visible = true
 		local scale = panel:FindFirstChild("Pop") :: UIScale
-		scale.Scale = 0.6
-		UI.tween(scale, UIConfig.Tween.Normal, { Scale = 1 }, Enum.EasingStyle.Back)
+		local fit = UI.fit(panel)
+		scale.Scale = 0.6 * fit
+		UI.tween(scale, UIConfig.Tween.Normal, { Scale = fit }, Enum.EasingStyle.Back)
 	end
 end
 
@@ -381,19 +382,19 @@ function InventoryController.Init()
 	local _, root = UI.screen("InventoryUI", 7)
 
 	-- HUD side buttons (left edge, below the cash pill)
-	for i, spec in { { "Inventory", "🚜", C.Secondary }, { "Bestiary", "📖", C.Special } } do
+	for i, spec in { { "Inventory", C.Secondary }, { "Bestiary", C.Special } } do
 		local b = UI.button({
 			Name = spec[1] .. "Button",
-			Position = UDim2.fromOffset(24, 90 + (i - 1) * 86),
-			Size = UDim2.fromOffset(72, 72),
-			BackgroundColor3 = spec[3],
-			Text = spec[2],
-			TextSize = 30,
+			Position = UDim2.fromOffset(24, 90 + (i - 1) * 92),
+			Size = UDim2.fromOffset(76, 76),
+			BackgroundColor3 = spec[2],
+			Text = "",
 			Parent = root,
 		}, function()
 			InventoryController.open(spec[1])
 		end)
-		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 6), Size = UDim2.new(1, 8, 0, 16), Text = spec[1]:upper(), Font = F.Title, TextSize = 11, TextColor3 = C.Text, TextStrokeTransparency = 0.3, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
+		UI.new("ImageLabel", { BackgroundTransparency = 1, Image = UIConfig.Icons[spec[1]], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.82, 0.82), Parent = b })
+		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 8), Size = UDim2.new(1, 12, 0, 18), Text = spec[1]:upper(), Font = F.Title, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
 	end
 
 	panel = UI.panel({

@@ -268,18 +268,17 @@ local function onHook(player: Player)
 		FishJitter = FishingConfig.FishJitter[vehicle.Rarity],
 		ZoneWidth = math.min(FishingConfig.ZoneMaxWidth, FishingConfig.ZoneWidth * stats.ReelStrength),
 		FillRate = fill,
-		DrainRate = FishingConfig.ReelDrainRate,
+		DrainRate = FishingConfig.ReelDrainRate * FishingConfig.ReelDrain[vehicle.Rarity],
 		Start = FishingConfig.ReelStart,
-		Timeout = FishingConfig.ReelTimeout,
 		Heavy = RarityConfig.ById[vehicle.Rarity].Order >= 4, -- flavour text only; the rarity stays secret
 	})
-	after(s, FishingConfig.ReelTimeout + 3, function()
+	after(s, FishingConfig.ReelMaxTime, function()
 		fail(player, s, "The line went slack.")
 	end)
 end
 
 -- shortcut: the minigame runs on the client and the server only checks timing plausibility
--- (no success faster than physically possible, none after the timeout). Upgrade to a
+-- (no success faster than physically possible, none after ReelMaxTime). Upgrade to a
 -- server-simulated minigame from streamed inputs if reel exploits show up.
 local function onReelResult(player: Player, success: boolean)
 	local s = session(player)

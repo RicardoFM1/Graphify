@@ -9,21 +9,24 @@ return table.freeze({
 
 	BiteWaitMin = 5, -- base wait before a bite, divided by FishingSpeed * bait BiteSpeed
 	BiteWaitMax = 12,
-	HookWindow = 1.6, -- time to react to a bite
+	HookWindow = 2.5, -- time to react to a bite
 	MinReaction = 0.12, -- faster than this after the bite = not a human reaction
 
 	-- Reel minigame: keep the fish marker inside your zone; progress fills in the zone, drains outside.
-	ReelStart = 0.3, -- starting progress (0..1)
-	ReelFillRate = 0.16, -- progress/s while in zone, times FishingPower
-	ReelDrainRate = 0.11, -- progress/s while out of zone
-	ReelTimeout = 30,
-	ZoneWidth = 0.22, -- fraction of the bar, times ReelStrength (clamped below)
-	ZoneMaxWidth = 0.45,
+	-- No visible timer: the round ends only at 100% (caught) or 0% (escaped).
+	ReelStart = 0.35, -- starting progress (0..1)
+	ReelFillRate = 0.2, -- progress/s while in zone, times FishingPower
+	ReelDrainRate = 0.1, -- progress/s while out of zone, times ReelDrain[rarity]
+	ReelMaxTime = 180, -- server-only safety net for a client that never reports; never shown
+	ZoneWidth = 0.3, -- fraction of the bar, times ReelStrength (clamped below)
+	ZoneMaxWidth = 0.5,
 	ZoneRise = 1.1, -- bar fractions/s the zone accelerates while holding
 	ZoneGravity = 1.3, -- and falls while released
-	-- Fish marker speed (bar fractions/s) and how often it changes target, per rarity
-	FishSpeed = table.freeze({ Common = 0.25, Uncommon = 0.32, Rare = 0.4, Epic = 0.5, Legendary = 0.6, Mythical = 0.72 }),
-	FishJitter = table.freeze({ Common = 1.4, Uncommon = 1.2, Rare = 1.0, Epic = 0.85, Legendary = 0.7, Mythical = 0.55 }),
+	-- Difficulty per rarity: fish marker speed (bar fractions/s), seconds between target changes
+	-- and drain multiplier. Gentle curve: Mythical is roughly twice as twitchy as Common.
+	FishSpeed = table.freeze({ Common = 0.16, Uncommon = 0.2, Rare = 0.25, Epic = 0.31, Legendary = 0.37, Mythical = 0.44 }),
+	FishJitter = table.freeze({ Common = 1.9, Uncommon = 1.7, Rare = 1.5, Epic = 1.3, Legendary = 1.15, Mythical = 1.0 }),
+	ReelDrain = table.freeze({ Common = 0.8, Uncommon = 0.9, Rare = 1.0, Epic = 1.15, Legendary = 1.3, Mythical = 1.45 }),
 
 	Cooldown = 1.2, -- after success/failure before the next cast
 	LuckRarityStep = 0.5, -- rarity weight *= (1 + Luck * step) ^ (order - 1)

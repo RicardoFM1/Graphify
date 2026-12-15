@@ -150,4 +150,4 @@ O que existe e serve ao MVP:
 
 1. Revisão de balanceamento com o Dono (TEST_PLAN E5, BT14): a simulação mostra progressão completa em ~49 min.
 2. Fase 8 parcial já possível: teste com 2 jogadores (Start Server) cobrindo pesca, garagem e duas batalhas simultâneas.
-3. Fase 7: celular/tablet/gamepad em todas as telas (Device Simulator), leaderboard funcional (A-01).
+3. Fase 7: teste real no Device Emulator/aparelho (pesca por toque, Cancel/FIRE longe do pulo, modais com `UI.fit`); leaderboard A-01 feito (sessão).

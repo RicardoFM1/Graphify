@@ -66,16 +66,27 @@ function UI.panel(props: { [string]: any }, children: { Instance }?): Frame
 	return f
 end
 
+-- Dark outline behind light text so it reads over the world and bright panels.
+-- Dark text (on light badges) gets none. Named so panel/button border lookups never see it.
+local function outlineText(t: TextLabel | TextButton, color: Color3, thickness: number)
+	local _, _, v = t.TextColor3:ToHSV()
+	if v > 0.6 then
+		UI.new("UIStroke", { Name = "TextOutline", ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, Color = color, Thickness = thickness, Parent = t })
+	end
+end
+
 function UI.label(props: { [string]: any }): TextLabel
 	props.BackgroundTransparency = props.BackgroundTransparency or 1
 	props.Font = props.Font or F.Body
 	props.TextColor3 = props.TextColor3 or C.Text
 	props.TextSize = (props.TextSize or 16) * UIConfig.TextScale
 	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
-	return UI.new("TextLabel", props)
+	local l = UI.new("TextLabel", props)
+	outlineText(l, C.Outline, if props.Font == F.Title then 2 else 1.5)
+	return l
 end
 
--- Button with hover / press feedback. `color` is the fill; text is dark on light fills.
+-- Button with hover / press feedback. `color` is the fill; white text outlined in a dark shade of it.
 function UI.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	local fill = props.BackgroundColor3 or C.Primary
 	props.BackgroundColor3 = fill
@@ -83,19 +94,53 @@ function UI.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	props.BorderSizePixel = 0
 	props.Font = props.Font or F.Title
 	props.TextSize = (props.TextSize or 20) * UIConfig.TextScale
-	props.TextColor3 = props.TextColor3 or C.Background
+	props.TextColor3 = props.TextColor3 or C.ButtonText
 	local radius = props.Radius -- our option, not a TextButton property
 	props.Radius = nil
+	-- "💰 120" -> coin icon + "120", centred together (emoji coins render inconsistently per device)
+	local before, after = nil, nil
+	if type(props.Text) == "string" then
+		before, after = props.Text:match("^(.-)%s*💰%s*(.*)$")
+	end
+	if after then
+		props.Text = ""
+	end
 	local b = UI.new("TextButton", props)
+	if after then
+		local row = UI.new("Frame", {
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0, 1),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Parent = b,
+		}, { UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
+		UI.coin({ LayoutOrder = 2, Size = UDim2.fromOffset(props.TextSize * 1.1, props.TextSize * 1.1), Parent = row })
+		local h0, s0, v0 = fill:ToHSV()
+		for order, text in { [1] = before, [3] = after } do
+			if text ~= "" then
+				local l = UI.label({ LayoutOrder = order, Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X, Text = text, Font = props.Font, TextColor3 = props.TextColor3, Parent = row })
+				l.TextSize = props.TextSize -- already scaled above
+				local o = l:FindFirstChild("TextOutline") :: UIStroke?
+				if o then
+					o.Color = Color3.fromHSV(h0, s0, v0 * 0.3)
+					o.Thickness = 2.5
+				end
+			end
+		end
+	end
 	UI.corner(radius).Parent = b
 	-- highlight: glossy top-to-bottom shading + darker outline of the fill
 	UI.new("UIGradient", {
 		Rotation = 90,
-		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190)),
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(215, 215, 215)),
 		Parent = b,
 	})
 	local h0, s0, v0 = fill:ToHSV()
-	UI.stroke(Color3.fromHSV(h0, s0, v0 * 0.6), 3).Parent = b
+	local border = UI.stroke(Color3.fromHSV(h0, s0, v0 * 0.6), 3)
+	border.Name = "Border"
+	border.Parent = b
+	outlineText(b, Color3.fromHSV(h0, s0, v0 * 0.3), 2.5)
 	local scale = UI.new("UIScale", { Parent = b })
 	b:SetAttribute("Fill", fill)
 	local function shade(k: number)
@@ -129,12 +174,24 @@ function UI.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	return b
 end
 
+-- Coin icon image (UIConfig.Icons.Coin).
+function UI.coin(props: { [string]: any }): ImageLabel
+	props.BackgroundTransparency = 1
+	props.Image = UIConfig.Icons.Coin
+	props.ScaleType = Enum.ScaleType.Fit
+	return UI.new("ImageLabel", props)
+end
+
 -- Recolours a button made by UI.button (state swaps like Buy -> Owned); hover follows it.
 function UI.setButtonColor(b: TextButton, color: Color3)
 	b:SetAttribute("Fill", color)
 	b.BackgroundColor3 = color
 	local h, s, v = color:ToHSV()
-	;(b:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = Color3.fromHSV(h, s, v * 0.6)
+	;(b:FindFirstChild("Border") :: UIStroke).Color = Color3.fromHSV(h, s, v * 0.6)
+	local outline = b:FindFirstChild("TextOutline") :: UIStroke?
+	if outline then
+		outline.Color = Color3.fromHSV(h, s, v * 0.3)
+	end
 end
 
 -- ScreenGui whose content is authored at UIConfig.DesignSize and scaled to the viewport.
@@ -170,6 +227,17 @@ function UI.screen(name: string, displayOrder: number?): (ScreenGui, Frame)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
 	return gui, root
+end
+
+-- Scale (<= 1) at which an offset-sized panel fits its UI.screen root (design pixels) with a
+-- margin, so big modals still fit short phone screens. Use as the target of the panel's pop UIScale.
+function UI.fit(panel: GuiObject, margin: number?): number
+	local root = panel:FindFirstAncestor("Root") :: Frame?
+	if not root or panel.Size.X.Offset <= 0 or panel.Size.Y.Offset <= 0 then
+		return 1
+	end
+	local m = margin or 24
+	return math.min(1, (root.Size.X.Offset - m) / panel.Size.X.Offset, (root.Size.Y.Offset - m) / panel.Size.Y.Offset)
 end
 
 function UI.formatNumber(n: number): string

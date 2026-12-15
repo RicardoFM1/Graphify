@@ -1,5 +1,17 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Ícones de moeda/vara, Fase 7 (celular), leaderboard
+- **Ícones moeda e vara**: `tools/draw_ui_icons.py` gera `Coin`/`Rod` (assets 135937132553673 / 102439220634014, `UIConfig.Icons`). HUD: moeda no dinheiro, vara no botão do cartão. `UI.button` troca "💰" no texto por ícone + texto centralizados (preços da loja, vender). Textos corridos usam "coins"; "🔒" da loja virou "Needs <vara>".
+- **Celular (U-06 parcial)**: `MinScale` 0,55→0,7 (texto legível em telas pequenas). Novo `UI.fit(panel)`: Coleção, Loja, Captura e resultado de batalha encolhem para caber na altura da tela ao abrir. Em toque, botão FIRE da batalha sobe para o meio da direita (longe do pulo) e a dica de teclado some. Aba inativa do inventário com texto branco.
+- **Leaderboard (A-01)**: `LeaderboardService` escreve top 5 (sessão, `Stats.TotalCatches`) nas 5 tábuas da placa TOP CATCHES, atualiza a cada 5 s. Superfície posicionada relativa ao pivô da placa.
+
+## 2026-12-15 — Pesca mais fácil, UI legível, ícones do HUD
+- **Minigame sem tempo**: cronômetro removido (cliente e payload). A rodada termina só em 100% (captura) ou 0% (fuga); `ReelMaxTime` (180 s) fica apenas como rede de segurança no servidor.
+- **Mais fácil, dificuldade por raridade**: `HookWindow` 1,6→2,5 s, zona 0,22→0,30 (máx. 0,5), início 0,35, enchimento 0,2/s, dreno 0,1/s × `ReelDrain[raridade]` (0,8 Common → 1,45 Mythical); `FishSpeed`/`FishJitter` suavizados (Mythical ≈ 2× Common). Validador cobre `ReelDrain`.
+- **Sem botão CAST**: lançar e fisgar clicando/tocando no mundo com a vara (Tool.Activated); segurar clique, toque na tela (fora do joystick/pulo/GUI) ou R2 para recolher. Dica "Click/Tap the oil to cast" só perto de um ponto de pesca. Botão **CANCEL** no centro inferior, acima do cartão da vara (longe do botão de pulo do celular). Status "HOOK IT!" em painel vermelho.
+- **Contraste**: `UI.label` e `UI.button` adicionam contorno escuro (`TextOutline`) em texto claro; botões usam texto branco contornado no tom escuro da cor; `Text`/`Muted` mais claros; novo token `Outline`/`ButtonText`. A borda do botão agora se chama `Border`.
+- **Ícones Inventário/Bestiário**: emojis trocados por ícones próprios (mochila e livro) no estilo de `references/UI` — `tools/draw_ui_icons.py` → `exports/icons/ui/`, assets 86744001877953 / 111734296795650 em `UIConfig.Icons`.
+
 ## 2026-12-15 — Fases 4 (arte), 5 e 6
 - **Melhorias de vara (E-04)**: `UpgradeConfig` (4 melhorias × 5 níveis: custo, benefício por nível, limite, requisito de vara possuída; `apply()` aplica e limita a `RodConfig.StatLimits`). `FishingService` usa os atributos melhorados; `ShopService` aceita `ShopBuy("Upgrade", stat)`; seção "Upgrades" na loja. Validador cobre melhorias.
 - **Simulação de progressão (E-05)**: `src/server/Systems/BalanceSim.luau` (não carregado pelo jogo; `require(...).report()` no Studio). Resultado em TEST_PLAN E5.

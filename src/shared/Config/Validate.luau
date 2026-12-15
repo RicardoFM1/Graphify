@@ -122,7 +122,7 @@ function Validate.check(c: { Rarity: any, Region: any, Vehicle: any, Rod: any, E
 
 	-- Fishing: every rarity needs a reward and minigame tuning
 	for _, r in c.Rarity.List do
-		for _, field in { "CatchCash", "FishSpeed", "FishJitter" } do
+		for _, field in { "CatchCash", "FishSpeed", "FishJitter", "ReelDrain" } do
 			if not inRange(c.Fishing[field][r.Id], { 0, math.huge }) then
 				err(`Fishing.{field} missing or invalid for rarity '{r.Id}'`)
 			end

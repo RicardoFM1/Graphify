@@ -124,7 +124,7 @@ function InventoryService.Init()
 	Remotes.onEvent("SellVehicle", { args = { "string" }, rate = 4, burst = 6 }, function(player, uid)
 		local cash, info = InventoryService.sell(player, uid)
 		if cash then
-			notify(player, `Sold {info} for 💰 {cash}`, "Success")
+			notify(player, `Sold {info} for {cash} coins`, "Success")
 			PlayerDataService.push(player)
 		else
 			notify(player, info or "Can't sell that", "Error")

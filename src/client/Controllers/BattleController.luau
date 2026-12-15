@@ -7,6 +7,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = ReplicatedStorage.Shared.Config
 local RarityConfig = require(Config.RarityConfig)
@@ -107,11 +108,12 @@ local function onEnded(p: any)
 	;(result:FindFirstChild("Title") :: TextLabel).Text = if win then "VICTORY!" else "DEFEAT"
 	;(result:FindFirstChild("Title") :: TextLabel).TextColor3 = if win then C.Primary else C.Danger
 	;(result:FindFirstChild("Reason") :: TextLabel).Text = p.Reason
-	;(result:FindFirstChild("Reward") :: TextLabel).Text = if p.Reward > 0 then `+ 💰 {UI.formatNumber(p.Reward)}` else ""
+	;(result:FindFirstChild("Reward") :: TextLabel).Text = if p.Reward > 0 then `+{UI.formatNumber(p.Reward)} coins` else ""
 	result.Visible = true
 	local scale = result:FindFirstChildOfClass("UIScale") :: UIScale
-	scale.Scale = 0.6
-	UI.tween(scale, UIConfig.Tween.Normal, { Scale = 1 }, Enum.EasingStyle.Back)
+	local fit = UI.fit(result)
+	scale.Scale = 0.6 * fit
+	UI.tween(scale, UIConfig.Tween.Normal, { Scale = fit }, Enum.EasingStyle.Back)
 end
 
 function BattleController.Init()
@@ -123,9 +125,11 @@ function BattleController.Init()
 	local timerBox = UI.panel({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16), Size = UDim2.fromOffset(100, 56), Parent = hud })
 	timerLabel = UI.label({ Size = UDim2.fromScale(1, 1), Text = "", Font = F.Title, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Center, Parent = timerBox })
 
+	-- on touch screens the jump button owns the bottom-right corner, so FIRE sits higher up
+	local touch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
 	fireButton = UI.button({
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -40, 1, -50),
+		AnchorPoint = Vector2.new(1, if touch then 0.5 else 1),
+		Position = if touch then UDim2.new(1, -40, 0.5, 0) else UDim2.new(1, -40, 1, -50),
 		Size = UDim2.fromOffset(130, 130),
 		Radius = 999,
 		BackgroundColor3 = C.Danger,
@@ -135,7 +139,7 @@ function BattleController.Init()
 		Parent = hud,
 	}, fire)
 	cooldownShade = UI.new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), ZIndex = 2, Parent = fireButton }, { UI.corner(999) })
-	UI.label({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -30, 1, -186), Size = UDim2.fromOffset(150, 20), Text = "F / Space / R2", TextSize = 12, TextColor3 = C.Muted, TextXAlignment = Enum.TextXAlignment.Center, Parent = hud })
+	UI.label({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -30, 1, -186), Size = UDim2.fromOffset(150, 20), Text = "F / Space / R2", TextSize = 12, TextColor3 = C.Muted, TextXAlignment = Enum.TextXAlignment.Center, Visible = not touch, Parent = hud })
 	UI.button({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -20, 0, 20),

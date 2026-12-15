@@ -95,7 +95,7 @@ local function render()
 			row(20 + up.Order, C.Secondary, title, sub, "MAX", C.Stroke, false, function() end)
 		elseif bestOrder < up.RequiredRodOrder[level + 1] then
 			local need = RodConfig.List[up.RequiredRodOrder[level + 1]]
-			row(20 + up.Order, C.Secondary, title, sub, `🔒 {need and need.Name or "Better rod"}`, C.Stroke, false, function() end)
+			row(20 + up.Order, C.Secondary, title, sub, `Needs {need and need.Name or "better rod"}`, C.Stroke, false, function() end)
 		else
 			local cost = up.Costs[level + 1]
 			local afford = s.Cash >= cost
@@ -122,8 +122,9 @@ function ShopController.open(prompt: ProximityPrompt)
 	render()
 	panel.Visible = true
 	local scale = panel:FindFirstChild("Pop") :: UIScale
-	scale.Scale = 0.6
-	UI.tween(scale, UIConfig.Tween.Normal, { Scale = 1 }, Enum.EasingStyle.Back)
+	local fit = UI.fit(panel)
+	scale.Scale = 0.6 * fit
+	UI.tween(scale, UIConfig.Tween.Normal, { Scale = fit }, Enum.EasingStyle.Back)
 end
 
 function ShopController.Init()

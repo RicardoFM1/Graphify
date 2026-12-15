@@ -110,3 +110,28 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | BT12 | Duas batalhas simultâneas (2 jogadores) | Start Server | **[Pendente]** |
 | BT13 | Celular (joystick + botão FIRE) e gamepad | Device Simulator | **[Pendente]** |
 | BT14 | Equilíbrio da luta jogada por pessoa | — | **[Pendente]** — no teste parado o NPC venceu; cadência do NPC reduzida (×1,6) depois |
+
+## Pesca fácil / UI legível / ícones (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Configs validam (`ReelDrain` por raridade) e servidor/cliente iniciam sem erros | **[Studio]** OK (aviso pré-existente do asset 203785492, fora do `src/`) |
+| Botão CAST não existe; dica aparece só no ponto de pesca | **[Studio]** OK |
+| Clique real no mundo com a vara lança a linha | **[Studio]** OK |
+| Cancel visível durante a pesca, no centro inferior | **[Studio]** OK (captura de tela) |
+| Fluxo Casting → Waiting → Bite → Reeling; minigame sem cronômetro | **[Studio]** OK (fisgada via remote, ver limitação) |
+| Clique segurado chega como entrada não processada (recolher) | **[Studio]** OK |
+| Ícones mochila/livro renderizam nos botões do HUD | **[Studio]** OK |
+| Simulação do minigame (400 rodadas/raridade): parado 3–18%; jogador desajeitado 100% até Epic, ~94% Legendary, ~68% Mythical; tempo 4,6 s → 17,7 s | **[Sim]** script Python fora do repo |
+| Fisgar com clique real dentro da janela de 2,5 s | Pendente (latência das ferramentas MCP > janela) |
+| Toque no celular (lançar, segurar para recolher, Cancel longe do pulo) | Pendente — não testado em dispositivo/emulador |
+
+## Ícones moeda/vara, celular, leaderboard (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Ícones de moeda (HUD) e vara (botão) aparecem | **[Studio]** OK |
+| Preços da loja com ícone de moeda no meio do texto ("X5 · ● 15") | **[Studio]** OK |
+| Simulação de tela de celular (500 px de design na altura): Coleção e Loja cabem, sem cobrir os botões laterais | **[Studio]** OK (escala forçada no cliente; não é o Device Emulator) |
+| Cartão de captura e resultado de batalha com `UI.fit` | Não testado visualmente (mesmo helper) |
+| FIRE fora do canto do pulo em toque | Não testado (sem toque/emulador) |
+| Leaderboard mostra top 5 por capturas e "---" nas vagas | **[Studio]** OK, 1 jogador |
+| Leaderboard com 2+ jogadores / ordem | Pendente (multiplayer) |

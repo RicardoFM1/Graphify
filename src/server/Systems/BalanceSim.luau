@@ -35,7 +35,7 @@ function BalanceSim.perCast(stats: RodConfig.RodStats): (number, number, { [stri
 	local wait = (FishingConfig.BiteWaitMin + FishingConfig.BiteWaitMax) / 2 / stats.FishingSpeed
 	local net = FishingConfig.ReelFillRate * stats.FishingPower * IN_ZONE - FishingConfig.ReelDrainRate * (1 - IN_ZONE)
 	local reel = (1 - FishingConfig.ReelStart) / math.max(net, 1e-3)
-	local seconds = FishingConfig.CastTime + wait + 1 + math.min(reel, FishingConfig.ReelTimeout) + FishingConfig.Cooldown
+	local seconds = FishingConfig.CastTime + wait + 1 + math.min(reel, FishingConfig.ReelMaxTime) + FishingConfig.Cooldown
 	local odds = CatchRoll.odds(stats.Luck)
 	local cash = 0
 	for _, r in RarityConfig.List do

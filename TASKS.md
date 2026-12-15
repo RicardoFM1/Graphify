@@ -176,11 +176,11 @@ ServerStorage:       PropLibrary, VehicleModels
 **[~] U-03 · InventoryUI** (grade, raridade, quantidade, filtro, detalhes feitos; falta celular e ícones) — Dep: U-01, V-03, V-04. Grade, raridade, quantidade, filtros, detalhes. CA: §17.4 "atualizar interface".
 **U-04 · ShopUI / UpgradeUI** — Dep: U-01, E-03, E-04.
 **[x] U-05 · BattleUI** (1 resolução) — Dep: U-01, B-04.
-**U-06 · Responsividade** — Dep: U-02…U-05. CA: todas as telas testadas nas resoluções de UI_UX_VFX_GUIDE §11.
+**[~] U-06 · Responsividade** (MinScale 0,7 + `UI.fit` nos modais; FIRE longe do pulo; falta teste no Device Emulator/aparelho) — Dep: U-02…U-05. CA: todas as telas testadas nas resoluções de UI_UX_VFX_GUIDE §11.
 
 ### Fase 2 — Ambiente (pendências)
 
-**A-01 · Leaderboard funcional** — Dep: F-07. SurfaceGui na placa TOP CATCHES (sessão no MVP; global depois). CA: mostra os 5 melhores e atualiza.
+**[x] A-01 · Leaderboard funcional** (sessão; global depois) — Dep: F-07. SurfaceGui na placa TOP CATCHES (sessão no MVP; global depois). CA: mostra os 5 melhores e atualiza.
 **A-02 · Sons ambientes** — Dep: F-04. Vento, água, maquinário perto da instalação. CA: volumes balanceados; sem loops sobrepostos.
 **A-03 · Medição de desempenho** — Dep: —. MicroProfiler/estatísticas em PC e emulação de celular. CA: números registrados no PROJECT_STATUS; ações de otimização listadas se FPS < 60 no PC.
 

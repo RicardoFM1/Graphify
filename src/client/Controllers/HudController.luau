@@ -64,12 +64,7 @@ end
 
 local function buildCash(): TextLabel
 	local p = pill({ Name = "Cash", Position = UDim2.fromOffset(24, 22), Size = UDim2.fromOffset(230, 52), Parent = root })
-	UI.new("Frame", {
-		BackgroundColor3 = C.Coin,
-		Position = UDim2.fromOffset(12, 11),
-		Size = UDim2.fromOffset(30, 30),
-		Parent = p,
-	}, { UI.corner(999), UI.stroke(C.PrimaryDark, 3) })
+	UI.coin({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.fromOffset(42, 42), Parent = p })
 	return UI.label({
 		Name = "Amount",
 		Position = UDim2.fromOffset(54, 0),
@@ -155,8 +150,7 @@ local function buildRodCard()
 		Position = UDim2.fromOffset(12, 11),
 		Size = UDim2.fromOffset(56, 56),
 		BackgroundColor3 = C.Success,
-		Text = "🎣",
-		TextSize = 28,
+		Text = "",
 		Parent = card,
 	}, function()
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -171,6 +165,7 @@ local function buildRodCard()
 			end
 		end
 	end)
+	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = UIConfig.Icons.Rod, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.86, 0.86), Parent = card:FindFirstChild("RodButton") })
 	rodName = UI.label({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 82, 0.5, 0), Size = UDim2.fromOffset(280, 34), Font = F.Title, TextSize = 24, Parent = card })
 
 	local chip = UI.button({

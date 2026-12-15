@@ -2,8 +2,8 @@
 -- Client side of fishing: asks the server to cast / hook, plays the reel minigame and draws
 -- the bobber, line and splashes. Everything that matters is decided by FishingService.
 --
--- Input: click/tap with the rod (Tool.Activated) or the big action button; hold the button,
--- the mouse or gamepad R2 to reel. Works with mouse, touch and gamepad.
+-- Input: click/tap the world with the rod out (Tool.Activated) to cast and hook; hold the mouse,
+-- a screen touch or gamepad R2 to reel. No on-screen cast button: only Cancel is shown.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,7 +25,8 @@ local FishingController = {}
 
 local state = "Idle"
 local rodTool: Tool? = nil
-local holding = { button = false, mouse = false, pad = false }
+local holding = { mouse = false, pad = false }
+local touches: { [InputObject]: true } = {} -- screen touches held for reeling (not thumbstick/jump/GUI)
 
 -- World FX -------------------------------------------------------------------------
 
@@ -156,15 +157,14 @@ end)
 -- HUD widgets ---------------------------------------------------------------------
 
 local root: Frame
-local actionBtn: TextButton
-local actionPulse: UIScale
 local cancelBtn: TextButton
+local hint: TextLabel
 local statusPanel: Frame
 local statusText: TextLabel
 local game_: Frame -- minigame panel
 local mg = {} :: { [string]: any }
 
-local ACTION_TEXT = { Idle = "CAST", Casting = "...", Waiting = "WAIT", Bite = "HOOK!", Reeling = "REEL" }
+local TAP = if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then "Tap" else "Click"
 
 local function setStatus(text: string?)
 	statusPanel.Visible = text ~= nil
@@ -173,12 +173,8 @@ end
 
 local function refreshButtons()
 	local hasRod = rodTool ~= nil and rodTool.Parent == player.Character
-	actionBtn.Visible = hasRod and ACTION_TEXT[state] ~= nil
-	actionBtn.Text = ACTION_TEXT[state] or ""
-	local usable = state == "Idle" or state == "Bite" or state == "Reeling"
-	actionBtn.Active = usable
-	UI.setButtonColor(actionBtn, if state == "Bite" then C.Danger elseif usable then C.Primary else C.Stroke)
 	cancelBtn.Visible = hasRod and (state == "Casting" or state == "Waiting" or state == "Bite" or state == "Reeling")
+	hint.Visible = hasRod and state == "Idle" and HudController.spot() ~= nil
 	if not hasRod and state == "Idle" then
 		setStatus(nil)
 	end
@@ -188,46 +184,33 @@ local function buildHud()
 	local _, r = UI.screen("FishingUI", 5)
 	root = r
 
-	actionBtn = UI.button({
-		Name = "Action",
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -36, 1, -86),
-		Size = UDim2.fromOffset(132, 132),
-		Radius = 999,
-		Text = "CAST",
-		TextSize = 34,
-		Visible = false,
-		Parent = root,
-	})
-	;(actionBtn:FindFirstChildOfClass("UIStroke") :: UIStroke).Thickness = 5
-	actionPulse = actionBtn:FindFirstChildOfClass("UIScale") :: UIScale -- UI.button's press scale, reused for the bite pulse
-	actionBtn.MouseButton1Down:Connect(function()
-		holding.button = true
-	end)
-	actionBtn.MouseButton1Up:Connect(function()
-		holding.button = false
-	end)
-	actionBtn.MouseLeave:Connect(function()
-		holding.button = false
-	end)
-	actionBtn.Activated:Connect(function()
-		FishingController.action()
-	end)
-
+	-- bottom centre, above the rod card: clear of the mobile jump button (bottom right)
 	cancelBtn = UI.button({
 		Name = "Cancel",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(1, -102, 1, -74),
-		Size = UDim2.fromOffset(110, 36),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -116),
+		Size = UDim2.fromOffset(170, 50),
 		BackgroundColor3 = C.Danger,
-		TextColor3 = C.Text,
-		TextSize = 15,
-		Text = "Cancel",
+		TextSize = 20,
+		Text = "CANCEL",
 		Visible = false,
 		Parent = root,
 	}, function()
 		Remotes.FishingCancel:FireServer()
 	end)
+
+	hint = UI.label({
+		Name = "CastHint",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -116),
+		Size = UDim2.fromOffset(420, 30),
+		Text = `{TAP} the oil to cast`,
+		Font = F.Title,
+		TextSize = 20,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Visible = false,
+		Parent = root,
+	})
 
 	statusPanel = UI.panel({
 		Name = "Status",
@@ -252,8 +235,7 @@ local function buildHud()
 	})
 	local badge = UI.new("Frame", { BackgroundColor3 = C.Primary, Position = UDim2.fromOffset(22, 20), Size = UDim2.fromOffset(116, 36), Parent = game_ }, { UI.corner(999) })
 	UI.label({ Size = UDim2.fromScale(1, 1), Text = "HOOKED!", Font = F.Title, TextSize = 20, TextColor3 = C.Background, TextXAlignment = Enum.TextXAlignment.Center, Parent = badge })
-	mg.flavour = UI.label({ Position = UDim2.fromOffset(152, 20), Size = UDim2.fromOffset(260, 36), TextSize = 15, TextColor3 = C.Muted, Parent = game_ })
-	mg.timer = UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 20), Size = UDim2.fromOffset(80, 36), Font = F.Title, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Right, Parent = game_ })
+	mg.flavour = UI.label({ Position = UDim2.fromOffset(152, 20), Size = UDim2.new(1, -174, 0, 36), TextSize = 16, Parent = game_ })
 
 	UI.label({ Position = UDim2.fromOffset(22, 70), Size = UDim2.fromOffset(200, 16), Text = "TENSION", Font = F.Bold, TextSize = 12, TextColor3 = C.Muted, Parent = game_ })
 	mg.zoneState = UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 70), Size = UDim2.fromOffset(200, 16), Font = F.Bold, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Right, Parent = game_ })
@@ -268,7 +250,7 @@ local function buildHud()
 	mg.pct = UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -22, 0, 144), Size = UDim2.fromOffset(80, 16), Font = F.Bold, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Parent = game_ })
 	local reelTrack = UI.new("Frame", { BackgroundColor3 = C.PanelDark, Position = UDim2.fromOffset(22, 164), Size = UDim2.new(1, -44, 0, 14), Parent = game_ }, { UI.corner(999) })
 	mg.reel = UI.new("Frame", { BackgroundColor3 = C.Success, Size = UDim2.fromScale(0.3, 1), Parent = reelTrack }, { UI.corner(999) })
-	UI.label({ Position = UDim2.fromOffset(22, 192), Size = UDim2.new(1, -44, 0, 22), RichText = true, Text = "<b>Hold</b> to reel — keep the marker in the zone", TextSize = 14, TextColor3 = C.Muted, Parent = game_ })
+	UI.label({ Position = UDim2.fromOffset(22, 192), Size = UDim2.new(1, -44, 0, 22), RichText = true, Text = `<b>Hold</b> {if TAP == "Tap" then "the screen" else "click"} to reel. Keep the marker in the zone`, TextSize = 15, Parent = game_ })
 end
 
 -- Reel minigame (client simulation; the server checks its timing) -----------------------
@@ -294,7 +276,6 @@ local function startMinigame(p: any)
 	local zone, vel = 0.5, 0.0
 	local fish, target, retarget = 0.5, 0.5, 0.0
 	local progress = p.Start
-	local t0 = os.clock()
 	local sent = false
 	local pop = UI.new("UIScale", { Scale = 0.6, Parent = game_ })
 	UI.tween(pop, UIConfig.Tween.Normal, { Scale = 1 }, Enum.EasingStyle.Back)
@@ -311,7 +292,7 @@ local function startMinigame(p: any)
 
 	mgConn = RunService.RenderStepped:Connect(function(dt)
 		dt = math.min(dt, 0.1)
-		local hold = holding.button or holding.mouse or holding.pad
+		local hold = holding.mouse or holding.pad or next(touches) ~= nil
 		vel += (if hold then FishingConfig.ZoneRise else -FishingConfig.ZoneGravity) * dt
 		zone += vel * dt
 		local lo, hi = w / 2, 1 - w / 2
@@ -338,12 +319,10 @@ local function startMinigame(p: any)
 		mg.zoneState.TextColor3 = if inZone then C.Secondary else C.Danger
 		mg.reel.Size = UDim2.fromScale(progress, 1)
 		mg.pct.Text = `{math.floor(progress * 100)}%`
-		local left = math.max(0, p.Timeout - (os.clock() - t0))
-		mg.timer.Text = string.format("0:%02d", math.ceil(left))
 
 		if progress >= 1 then
 			finish(true)
-		elseif progress <= 0 or left <= 0 then
+		elseif progress <= 0 then
 			finish(false)
 		end
 	end)
@@ -362,18 +341,10 @@ local function onState(msg: any)
 	elseif state == "Bite" then
 		bobberMode = "bite"
 		splash(bobberAt, true)
-		setStatus("❗ HOOK IT! Click or tap")
-		actionPulse.Scale = 1
-		task.spawn(function()
-			while state == "Bite" do
-				UI.tween(actionPulse, 0.18, { Scale = 1.12 })
-				task.wait(0.18)
-				UI.tween(actionPulse, 0.18, { Scale = 1 })
-				task.wait(0.18)
-			end
-			actionPulse.Scale = 1
-		end)
+		setStatus(`HOOK IT! {TAP} now!`)
+		statusPanel.BackgroundColor3 = C.Danger
 	elseif state == "Reeling" then
+		statusPanel.BackgroundColor3 = C.PanelDark
 		bobberMode = "reel"
 		reelProgress = msg.Start
 		startMinigame(msg)
@@ -389,6 +360,7 @@ local function onState(msg: any)
 		stopMinigame()
 		cleanupFx()
 		setStatus(nil)
+		statusPanel.BackgroundColor3 = C.PanelDark
 		HudController.toast(msg.Reason or "It got away.", if state == "Failed" then "Error" else "Info")
 	elseif state == "Idle" then
 		stopMinigame()
@@ -456,6 +428,8 @@ function FishingController.Start()
 			end
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 and not processed then
 			holding.mouse = true
+		elseif input.UserInputType == Enum.UserInputType.Touch and not processed then
+			touches[input] = true
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
@@ -463,6 +437,16 @@ function FishingController.Start()
 			holding.pad = false
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
 			holding.mouse = false
+		elseif input.UserInputType == Enum.UserInputType.Touch then
+			touches[input] = nil
+		end
+	end)
+
+	-- the cast hint follows walking on/off a fishing spot
+	task.spawn(function()
+		while true do
+			task.wait(0.3)
+			refreshButtons()
 		end
 	end)
 

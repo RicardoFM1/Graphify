@@ -72,8 +72,9 @@ function CatchRevealController.show(p: any)
 	current = card
 	local stroke = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 	stroke.Color, stroke.Thickness = rc, 4
-	local pop = UI.new("UIScale", { Name = "Pop", Scale = 0.4, Parent = card })
-	UI.tween(pop, UIConfig.Tween.Slow, { Scale = 1 }, Enum.EasingStyle.Back)
+	local fit = UI.fit(card)
+	local pop = UI.new("UIScale", { Name = "Pop", Scale = 0.4 * fit, Parent = card })
+	UI.tween(pop, UIConfig.Tween.Slow, { Scale = fit }, Enum.EasingStyle.Back)
 
 	-- header
 	local header = UI.new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 26), Parent = card },

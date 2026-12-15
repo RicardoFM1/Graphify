@@ -13,8 +13,10 @@ return table.freeze({
 		Primary = hex("#F2A541"),
 		PrimaryDark = hex("#C9832A"),
 		Secondary = hex("#40C5D8"),
-		Text = hex("#E7E9ED"),
-		Muted = hex("#9AA4B2"),
+		Text = hex("#F4F6F8"),
+		Muted = hex("#BAC3CF"), -- secondary text; kept bright enough for small sizes on dark panels
+		Outline = hex("#0B0F14"), -- text outline behind light text
+		ButtonText = hex("#FFFFFF"),
 		Success = hex("#55C98B"),
 		Danger = hex("#E65C58"),
 		Special = hex("#A77BEB"),
@@ -26,11 +28,18 @@ return table.freeze({
 		Body = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Bold),
 		Bold = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Heavy),
 	}),
+	-- HUD icons drawn by tools/draw_ui_icons.py (exports/icons/ui), uploaded as image assets
+	Icons = table.freeze({
+		Inventory = "rbxassetid://86744001877953",
+		Bestiary = "rbxassetid://111734296795650",
+		Coin = "rbxassetid://135937132553673",
+		Rod = "rbxassetid://102439220634014",
+	}),
 	TextScale = 1.2, -- global multiplier on label/button TextSize
 	Radius = 14,
 	StrokeThickness = 2,
 	DesignSize = Vector2.new(1280, 720), -- layouts are authored at this size and scaled by UIScale
-	MinScale = 0.55,
+	MinScale = 0.7, -- below this phone text gets unreadable; big panels shrink themselves with UI.fit
 	MaxScale = 1.35,
 	Tween = table.freeze({ Fast = 0.12, Normal = 0.25, Slow = 0.45 }),
 	-- bar maxima for vehicle stat tiles (display only)
