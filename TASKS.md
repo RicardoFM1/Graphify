@@ -180,7 +180,7 @@ ServerStorage:       PropLibrary, VehicleModels
 
 ### Fase 2 — Ambiente (pendências)
 
-**[x] A-01 · Leaderboard funcional** (sessão; global depois) — Dep: F-07. SurfaceGui na placa TOP CATCHES (sessão no MVP; global depois). CA: mostra os 5 melhores e atualiza.
+**[x] A-01 · Leaderboard funcional** (painel na interface com botão; sessão; global depois) — Dep: F-07. SurfaceGui na placa TOP CATCHES (sessão no MVP; global depois). CA: mostra os 5 melhores e atualiza.
 **A-02 · Sons ambientes** — Dep: F-04. Vento, água, maquinário perto da instalação. CA: volumes balanceados; sem loops sobrepostos.
 **A-03 · Medição de desempenho** — Dep: —. MicroProfiler/estatísticas em PC e emulação de celular. CA: números registrados no PROJECT_STATUS; ações de otimização listadas se FPS < 60 no PC.
 

@@ -28,6 +28,17 @@ return table.freeze({
 	FishJitter = table.freeze({ Common = 1.9, Uncommon = 1.7, Rare = 1.5, Epic = 1.3, Legendary = 1.15, Mythical = 1.0 }),
 	ReelDrain = table.freeze({ Common = 0.8, Uncommon = 0.9, Rare = 1.0, Epic = 1.15, Legendary = 1.3, Mythical = 1.45 }),
 
+	-- Character animations (R15, generated with Studio's generate_animation and published).
+	-- Length = seconds each is squeezed into when played (nil = natural speed, looped).
+	Anims = table.freeze({
+		Cast = table.freeze({ Id = "rbxassetid://100672377723909", Length = 0.9 }),
+		Wait = table.freeze({ Id = "rbxassetid://102502521749939" }),
+		Hook = table.freeze({ Id = "rbxassetid://92595338467782", Length = 0.5 }),
+		Reel = table.freeze({ Id = "rbxassetid://70435837941907" }),
+		Celebrate = table.freeze({ Id = "rbxassetid://131890284826398", Length = 2.2 }),
+	}),
+	CutsceneMinOrder = 3, -- rarity Order from which a catch plays the cutscene (3 = Rare)
+
 	Cooldown = 1.2, -- after success/failure before the next cast
 	LuckRarityStep = 0.5, -- rarity weight *= (1 + Luck * step) ^ (order - 1)
 

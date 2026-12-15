@@ -16,7 +16,7 @@ local UI = require(script.Parent.Parent.UI)
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local C, F = UI.Colors, UI.Fonts
-local HIDDEN_GUIS = { "HUD", "FishingUI", "InventoryUI", "ShopUI" } -- fishing/menus make no sense in the arena
+local HIDDEN_GUIS = { "HUD", "FishingUI", "InventoryUI", "ShopUI", "LeaderboardUI" } -- fishing/menus make no sense in the arena
 
 local BattleController = {}
 local root: Frame

@@ -25,5 +25,6 @@ return table.freeze({
 	Functions = table.freeze({
 		"GetProfile", -- client-safe snapshot of the caller's own profile
 		"GetCatalog", -- bestiary view: full data only for vehicles the caller discovered
+		"GetLeaderboard", -- top players in this server: { { Name, Catches, IsYou } }
 	}),
 })

@@ -34,6 +34,7 @@ return table.freeze({
 		Bestiary = "rbxassetid://111734296795650",
 		Coin = "rbxassetid://135937132553673",
 		Rod = "rbxassetid://102439220634014",
+		Trophy = "rbxassetid://96568910881743",
 	}),
 	TextScale = 1.2, -- global multiplier on label/button TextSize
 	Radius = 14,

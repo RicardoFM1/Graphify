@@ -1,5 +1,12 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Correção da pesca, leaderboard em tela, vara guardável, animações e cutscene
+- **Correção (pesca não lançava)**: `FishingController` só ligava `Tool.Activated` no `ChildAdded`; quando o servidor equipava a vara antes do script iniciar, o clique nunca lançava (o antigo botão CAST mascarava isso). Agora liga em `check()`.
+- **Leaderboard em tela**: a placa 3D não recebe mais texto. Remote `GetLeaderboard` (top 10 da sessão por capturas) + `LeaderboardController`: botão de troféu (novo ícone, asset 96568910881743) abaixo do Bestiário abre o painel "Top Catches" com medalhas e "(you)". Escondido na batalha.
+- **Guardar a vara**: botão da vara verde/cinza conforme está na mão, texto de estado no cartão, atalho tecla 1 / gamepad Y. Guardar cancela a pesca; o servidor já recusava lançar sem a vara.
+- **Animações do personagem** (geradas com `generate_animation`, publicadas): lançar, esperar (loop), fisgar, recolher (loop), comemorar — `FishingConfig.Anims`, prioridade Action, aceleradas para caber nos tempos do jogo.
+- **Cutscene de captura rara** (`CatchCutsceneController`, Rare+ via `FishingConfig.CutsceneMinOrder`): câmera no ponto da boia, faixas de cinema, título da raridade, erupção de óleo, feixe e onda na cor da raridade, tremor, ícone do veículo subindo; HUD escondido; volta suave da câmera e mostra o cartão.
+
 ## 2026-12-15 — Ícones de moeda/vara, Fase 7 (celular), leaderboard
 - **Ícones moeda e vara**: `tools/draw_ui_icons.py` gera `Coin`/`Rod` (assets 135937132553673 / 102439220634014, `UIConfig.Icons`). HUD: moeda no dinheiro, vara no botão do cartão. `UI.button` troca "💰" no texto por ícone + texto centralizados (preços da loja, vender). Textos corridos usam "coins"; "🔒" da loja virou "Needs <vara>".
 - **Celular (U-06 parcial)**: `MinScale` 0,55→0,7 (texto legível em telas pequenas). Novo `UI.fit(panel)`: Coleção, Loja, Captura e resultado de batalha encolhem para caber na altura da tela ao abrir. Em toque, botão FIRE da batalha sobe para o meio da direita (longe do pulo) e a dica de teclado some. Aba inativa do inventário com texto branco.

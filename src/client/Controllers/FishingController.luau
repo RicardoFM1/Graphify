@@ -16,6 +16,8 @@ local UIConfig = require(Config.UIConfig)
 local UI = require(script.Parent.Parent.UI)
 local HudController = require(script.Parent.HudController)
 local CatchRevealController = require(script.Parent.CatchRevealController)
+local CatchCutsceneController = require(script.Parent.CatchCutsceneController)
+local RarityConfig = require(Config.RarityConfig)
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local player = Players.LocalPlayer
@@ -153,6 +155,50 @@ RunService.RenderStepped:Connect(function()
 	end
 	bobber:PivotTo(CFrame.new(pos))
 end)
+
+-- Character animations --------------------------------------------------------------
+
+local tracks: { [string]: AnimationTrack } = {} -- per character; cleared on respawn
+
+local function track(name: string): AnimationTrack?
+	local t = tracks[name]
+	if t then
+		return t
+	end
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local animator = hum and hum:FindFirstChildOfClass("Animator")
+	local def = FishingConfig.Anims[name]
+	if not animator or not def then
+		return nil
+	end
+	t = animator:LoadAnimation(UI.new("Animation", { AnimationId = def.Id }))
+	t.Priority = Enum.AnimationPriority.Action -- over the tool-hold pose
+	tracks[name] = t
+	return t
+end
+
+local function stopAnims(except: string?)
+	for name, t in tracks do
+		if name ~= except then
+			t:Stop(0.2)
+		end
+	end
+end
+
+-- Plays one animation; with a Length it plays once squeezed into that time, otherwise it loops.
+local function playAnim(name: string)
+	stopAnims(name)
+	local t = track(name)
+	if not t then
+		return
+	end
+	local len = FishingConfig.Anims[name].Length
+	t.Looped = len == nil
+	t:Play(0.15)
+	if len then
+		t:AdjustSpeed(t.Length > 0 and t.Length / len or 1)
+	end
+end
 
 -- HUD widgets ---------------------------------------------------------------------
 
@@ -335,8 +381,10 @@ local function onState(msg: any)
 	if state == "Casting" then
 		CatchRevealController.hide()
 		startFx(msg.Bobber)
+		playAnim("Cast")
 		setStatus("Casting...")
 	elseif state == "Waiting" then
+		playAnim("Wait")
 		setStatus("Waiting for a bite...")
 	elseif state == "Bite" then
 		bobberMode = "bite"
@@ -348,21 +396,39 @@ local function onState(msg: any)
 		bobberMode = "reel"
 		reelProgress = msg.Start
 		startMinigame(msg)
+		playAnim("Hook")
+		task.delay(FishingConfig.Anims.Hook.Length, function()
+			if state == "Reeling" then
+				playAnim("Reel")
+			end
+		end)
 	elseif state == "Success" then
 		stopMinigame()
 		if bobber then
 			splash(bobberAt, true)
 		end
+		local at = bobberAt
 		cleanupFx()
 		setStatus(nil)
-		CatchRevealController.show(msg)
+		local rarity = RarityConfig.ById[msg.Rarity]
+		if rarity and rarity.Order >= FishingConfig.CutsceneMinOrder then
+			playAnim("Celebrate")
+			CatchCutsceneController.play(msg, at, function()
+				CatchRevealController.show(msg)
+			end)
+		else
+			stopAnims()
+			CatchRevealController.show(msg)
+		end
 	elseif state == "Failed" or state == "Cancelled" then
 		stopMinigame()
 		cleanupFx()
 		setStatus(nil)
 		statusPanel.BackgroundColor3 = C.PanelDark
+		stopAnims()
 		HudController.toast(msg.Reason or "It got away.", if state == "Failed" then "Error" else "Info")
 	elseif state == "Idle" then
+		stopAnims("Celebrate") -- the catch celebration can outlast the cooldown
 		stopMinigame()
 		cleanupFx()
 		setStatus(nil)
@@ -373,7 +439,7 @@ end
 -- Input ------------------------------------------------------------------------------
 
 function FishingController.action()
-	if not rodTool or rodTool.Parent ~= player.Character then
+	if not rodTool or rodTool.Parent ~= player.Character or CatchCutsceneController.isPlaying() then
 		return
 	end
 	if state == "Idle" then
@@ -391,18 +457,23 @@ local wired: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local function watchCharacter(char: Model)
 	rodTool = nil
+	tracks = {} -- tracks belong to the old character's Animator
 	local function check()
 		local t = char:FindFirstChildOfClass("Tool")
 		rodTool = if t and t:GetAttribute("RodId") then t else nil
+		if not rodTool then
+			stopAnims("Celebrate")
+		end
+		-- wire here, not only in ChildAdded: the server can parent the rod before this script runs
+		if rodTool and not wired[rodTool] then
+			wired[rodTool] = true -- tools move between Backpack and character on every equip; wire once
+			rodTool.Activated:Connect(FishingController.action)
+		end
 		refreshButtons()
 	end
 	char.ChildAdded:Connect(function(c)
 		if c:IsA("Tool") then
 			check()
-			if c:GetAttribute("RodId") and not wired[c] then
-				wired[c] = true -- tools move between Backpack and character on every equip; wire once
-				(c :: Tool).Activated:Connect(FishingController.action)
-			end
 		end
 	end)
 	char.ChildRemoved:Connect(function(c)

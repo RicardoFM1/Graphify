@@ -128,8 +128,36 @@ def rod():
     finish(img, "Rod")
 
 
+def trophy():
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    gold, dark, light, red = (250, 196, 60, 255), (214, 140, 30, 255), (255, 226, 120, 255), (222, 54, 82, 255)
+    o = W * 2 // 3
+
+    def box(b, r, fill):
+        d.rounded_rectangle(sc(b), r * S, fill=fill, outline=INK, width=o)
+
+    # handles: dark ring with a gold ring centred inside it
+    for b in ([64, 100, 204, 260], [308, 100, 448, 260]):
+        d.ellipse(sc(b), outline=INK, width=44 * S)
+        d.ellipse(sc([b[0] + 12, b[1] + 12, b[2] - 12, b[3] - 12]), outline=gold, width=20 * S)
+    # cup bowl
+    d.chord(sc([116, -60, 396, 320]), 0, 180, fill=gold)
+    d.arc(sc([116, -60, 396, 320]), 0, 180, fill=INK, width=o)
+    d.rectangle(sc([120, 60, 392, 132]), fill=gold)
+    d.line(sc([118, 60, 118, 132]), fill=INK, width=o)
+    d.line(sc([394, 60, 394, 132]), fill=INK, width=o)
+    box([100, 48, 412, 96], 18, light)  # rim
+    d.ellipse(sc([150, 116, 210, 142]), fill=(255, 255, 255, 210))  # highlight
+    # stem + base
+    box([228, 300, 284, 366], 10, dark)
+    box([156, 356, 356, 412], 16, gold)
+    box([124, 404, 388, 462], 16, red)
+    finish(img, "Trophy")
+
 backpack()
 book()
 coin()
 rod()
+trophy()
 print("written to", OUT)

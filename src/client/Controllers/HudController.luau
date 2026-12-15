@@ -5,6 +5,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = ReplicatedStorage.Shared.Config
 local RodConfig = require(Config.RodConfig)
@@ -135,6 +136,32 @@ local function refreshPicker()
 	end
 end
 
+local rodButton: TextButton
+local rodState: TextLabel
+
+-- The Roblox backpack is disabled, so the rod button (or key 1 / gamepad Y) equips / holsters the rod.
+-- The server only lets you cast with the rod in hand (FishingService.equippedRod).
+local function toggleRod()
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	local held = player.Character and player.Character:FindFirstChildOfClass("Tool")
+	if hum and held then
+		hum:UnequipTools()
+	elseif hum and backpack then
+		local t = backpack:FindFirstChildOfClass("Tool")
+		if t then
+			hum:EquipTool(t)
+		end
+	end
+end
+
+local function refreshRodState()
+	local held = player.Character ~= nil and player.Character:FindFirstChildOfClass("Tool") ~= nil
+	UI.setButtonColor(rodButton, if held then C.Success else C.Stroke)
+	local key = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then "Tap" else "Press 1"
+	rodState.Text = if held then `In hand · {key} to put away` else `Put away · {key} to equip`
+end
+
 local function buildRodCard()
 	local card = UI.panel({
 		Name = "RodCard",
@@ -144,29 +171,17 @@ local function buildRodCard()
 		BackgroundColor3 = C.PanelDark,
 		Parent = root,
 	})
-	-- the Roblox backpack is disabled, so this button equips / holsters the rod
-	UI.button({
+	rodButton = UI.button({
 		Name = "RodButton",
 		Position = UDim2.fromOffset(12, 11),
 		Size = UDim2.fromOffset(56, 56),
 		BackgroundColor3 = C.Success,
 		Text = "",
 		Parent = card,
-	}, function()
-		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		local backpack = player:FindFirstChildOfClass("Backpack")
-		local held = player.Character and player.Character:FindFirstChildOfClass("Tool")
-		if hum and held then
-			hum:UnequipTools()
-		elseif hum and backpack then
-			local t = backpack:FindFirstChildOfClass("Tool")
-			if t then
-				hum:EquipTool(t)
-			end
-		end
-	end)
-	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = UIConfig.Icons.Rod, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.86, 0.86), Parent = card:FindFirstChild("RodButton") })
-	rodName = UI.label({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 82, 0.5, 0), Size = UDim2.fromOffset(280, 34), Font = F.Title, TextSize = 24, Parent = card })
+	}, toggleRod)
+	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = UIConfig.Icons.Rod, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.86, 0.86), Parent = rodButton })
+	rodName = UI.label({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 82, 0.36, 0), Size = UDim2.fromOffset(220, 30), Font = F.Title, TextSize = 22, Parent = card })
+	rodState = UI.label({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 82, 0.74, 0), Size = UDim2.fromOffset(220, 18), TextSize = 12, TextColor3 = C.Muted, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
 
 	local chip = UI.button({
 		Name = "BaitChip",
@@ -261,6 +276,12 @@ function HudController.Start()
 		render(State.get())
 	end
 
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if not processed and (input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.ButtonY) then
+			toggleRod()
+		end
+	end)
+
 	Remotes:WaitForChild("Notify").OnClientEvent:Connect(function(text: string, kind: string)
 		HudController.toast(text, kind)
 	end)
@@ -283,6 +304,7 @@ function HudController.Start()
 				end
 			end
 			currentSpot = best
+			refreshRodState()
 			locationLabel.Text = if best then `📍 {best:GetAttribute("DisplayName")}` else ""
 			locationLabel.Parent.Visible = best ~= nil
 			task.wait(0.3)

@@ -135,3 +135,14 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | FIRE fora do canto do pulo em toque | Não testado (sem toque/emulador) |
 | Leaderboard mostra top 5 por capturas e "---" nas vagas | **[Studio]** OK, 1 jogador |
 | Leaderboard com 2+ jogadores / ordem | Pendente (multiplayer) |
+
+## Correção da pesca, leaderboard em tela, vara, animações, cutscene (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Clique real com a vara já na mão ao entrar lança a linha (bug do Activated) | **[Studio]** OK (falhava antes da correção) |
+| Tecla 1 guarda a vara: botão cinza, estado "Put away", pesca cancelada, lançar recusado | **[Studio]** OK |
+| Botão TOP abre painel com ranking, medalha e "(you)" | **[Studio]** OK, 1 jogador |
+| Animações tocam nos estados (Wait verificado tocando com prioridade Action; pose muda na tela) | **[Studio]** OK |
+| Cutscene Legendary/Mythical (estado Success visual enviado pelo servidor de teste, sem alterar perfil): faixas, título, feixe, ícone, HUD escondido; câmera/HUD restaurados; cartão aparece | **[Studio]** OK |
+| Cutscene em captura real rara | Pendente (depende do sorteio) |
+| Animações vistas por outro jogador | Pendente (multiplayer) |
