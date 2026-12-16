@@ -1,2 +1,6 @@
-Falta melhorar a animação de pesca (Observe vídeos no yt do jogo FISCH para replicar e também o VFX de fisgada rara)
-Falta deixar a UI com menos cara de IA (. entre as palavras, texto pequeno sem sentido, deixar a loja de fishing mais bonita com seções mais detalhes, com ícones nos produtos)
+Botões da esquerda em GRID 2x2 e os da direita também em 2x2
+Melhorar os ícones dos botões e moedas, colocar igual a referência em references\UI\Icons
+Barras de cutscene não estão responsivas no celular
+Colocar loading screen com o nome do jogo, a barra de carregando em baixo com porcentagem
+Hold e release no celular não funciona, só clicando que joga, não da pra segurar
+Colocar na loja caixas pra comprar no estilo da referencia em referencec\UI\shop_crates

@@ -236,6 +236,11 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | Galaxy A06 (800×360): colunas inteiras, teleporte longe do pulo, título longo cabe | ✅ Device Simulator (screenshots depois das correções) |
 | Galaxy A06: nenhum texto do HUD abaixo de 10 px na tela | ✅ Studio (medido: 14 rótulos visíveis, 0 abaixo de 10 px) |
 | Galaxy A06: janela da loja | ✅ moldura cabe (screenshot); conteúdo só por inspeção. Texto dos cartões ~6 px (P11) |
+| Janela de inventário no A06 só perde altura (960×376, escala 0,6) | ✅ Studio (medido + screenshot) |
+| Painel de detalhes do inventário: textos/status maiores, todos ≥10 px no A06 | ✅ Studio (medido: só os selos dos cards abaixo de 10 px, depois aumentados 13 → 17) |
+| Inventário no desktop: Equip e Sell visíveis sem rolar, números sem corte | ✅ Studio (screenshot, clique real) |
+| Selos dos cards maiores (17) | ⏳ Não testado (Studio desconectou) |
+| Bestiário "???" e loja com o novo layout no celular | ⏳ Não testado |
 | iPad 6ª geração (1024×768) | ✅ Device Simulator (screenshot) |
 | Toque real em botões no simulador | ⏳ O clique do MCP não chega aos botões no simulador; janela aberta por código |
 | Retrato (portrait) | ⏳ Não testado (o jogo é paisagem) |

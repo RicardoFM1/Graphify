@@ -307,7 +307,21 @@ function UI.window(opts: { [string]: any }): (Frame, ScrollingFrame, { [string]:
 end
 
 -- Pop-in / pop-out for panels with a "Pop" UIScale (margin: room for parts sticking out).
+-- Short screens (phones in landscape) take height off the window instead of shrinking it whole,
+-- so text keeps its size; window contents scroll. Never taller than designed, never under 340.
+local function fitWindowHeight(panel: GuiObject, margin: number)
+	local root = panel:FindFirstAncestor("Root") :: Frame?
+	if not root or panel.Size.Y.Scale ~= 0 then
+		return
+	end
+	local designH = panel:GetAttribute("DesignH") or panel.Size.Y.Offset
+	panel:SetAttribute("DesignH", designH)
+	local h = math.clamp(root.Size.Y.Offset - margin, 340, designH)
+	panel.Size = UDim2.fromOffset(panel.Size.X.Offset, h)
+end
+
 function UI.popOpen(panel: GuiObject, margin: number?)
+	fitWindowHeight(panel, margin or 24)
 	panel.Visible = true
 	local scale = panel:FindFirstChild("Pop") :: UIScale
 	local fit = UI.fit(panel, margin)

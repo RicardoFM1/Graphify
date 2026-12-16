@@ -185,10 +185,12 @@ local function renderDetail(o: Offer?)
 		UI.label({ Position = UDim2.fromOffset(10, 0), Size = UDim2.new(0.6, -10, 1, 0), Text = row[1], Font = F.Bold, TextSize = 15, Parent = r })
 		UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.new(0.4, 0, 1, 0), Text = row[2], Font = F.Title, TextSize = 18, TextColor3 = C.Coin, TextXAlignment = Enum.TextXAlignment.Right, Parent = r })
 	end
+	-- pinned to the bottom of the panel, or right under the stats when the window is short (phones)
+	local statsEnd = 230 + #o.stats * 34 + 8
 	local b = UI.button({
 		Name = "Action",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -14),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, math.max(statsEnd, panel.Size.Y.Offset - 86 - 66)),
 		Size = UDim2.new(1, -28, 0, 52),
 		BackgroundColor3 = o.buttonColor,
 		Text = o.button,
@@ -257,8 +259,8 @@ end
 
 function ShopController.open(prompt: ProximityPrompt)
 	openPrompt = prompt
+	UI.popOpen(panel, 90) -- first: it sets the window height the detail layout reads
 	render()
-	UI.popOpen(panel, 90)
 end
 
 function ShopController.Init()
@@ -295,14 +297,20 @@ function ShopController.Init()
 		UI.new("Frame", { BackgroundColor3 = col, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0.5, 0), ZIndex = 3, Parent = s })
 	end
 
-	detail = UI.new("Frame", {
+	detail = UI.new("ScrollingFrame", {
 		Name = "Detail",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -16, 0, 70),
 		Size = UDim2.new(0, DETAIL_W, 1, -86),
 		BackgroundColor3 = C.StoreCard,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = C.StoreEdge,
+		VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 		Parent = panel,
-	}, { UI.corner(18), UI.stroke(C.StoreEdge, 3) })
+	}, { UI.corner(18), UI.stroke(C.StoreEdge, 3) }) :: any
 end
 
 function ShopController.Start()

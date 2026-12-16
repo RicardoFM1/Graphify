@@ -145,10 +145,10 @@ local function card(parent: Instance, order: number, rarityId: string, title: st
 		UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 4), Size = UDim2.fromOffset(60, 22), Text = badge, Font = F.Title, TextSize = 18, TextColor3 = C.Text, TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 0.4, Parent = art })
 	end
 	if tag then
-		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.fromOffset(110, 18), BackgroundTransparency = 0, BackgroundColor3 = C.Success, Text = tag, Font = F.Bold, TextSize = 11, TextColor3 = C.Background, TextXAlignment = Enum.TextXAlignment.Center, Parent = art })
+		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.fromOffset(110, 22), BackgroundTransparency = 0, BackgroundColor3 = C.Success, Text = tag, Font = F.Title, TextSize = 17, TextColor3 = C.Background, TextXAlignment = Enum.TextXAlignment.Center, Parent = art })
 	end
-	UI.label({ Position = UDim2.fromOffset(10, 108), Size = UDim2.new(1, -20, 0, 22), Text = title, Font = F.Title, TextSize = 16, TextTruncate = Enum.TextTruncate.AtEnd, Parent = b })
-	UI.label({ Position = UDim2.fromOffset(10, 132), Size = UDim2.new(1, -20, 0, 16), Text = rarityOf(rarityId).DisplayName:upper(), Font = F.Title, TextSize = 13, TextColor3 = rc, Parent = b })
+	UI.label({ Position = UDim2.fromOffset(10, 104), Size = UDim2.new(1, -20, 0, 24), Text = title, Font = F.Title, TextSize = 19, TextTruncate = Enum.TextTruncate.AtEnd, Parent = b })
+	UI.label({ Position = UDim2.fromOffset(10, 129), Size = UDim2.new(1, -20, 0, 20), Text = rarityOf(rarityId).DisplayName:upper(), Font = F.Title, TextSize = 17, TextColor3 = rc, Parent = b })
 	return b
 end
 
@@ -166,7 +166,7 @@ local function gridSection(order: number, header: string?): Frame
 end
 
 local function progressBar(parent: Instance, y: number, label: string, have: number, total: number)
-	UI.label({ Position = UDim2.fromOffset(0, y - 2), Size = UDim2.new(1, 0, 0, 22), Text = `{label}  <font color="#FFD34D">{have}/{total}</font>`, RichText = true, Font = F.Title, TextSize = 17, Parent = parent })
+	UI.label({ Position = UDim2.fromOffset(0, y - 2), Size = UDim2.new(1, 0, 0, 22), Text = `{label}  <font color="#FFD34D">{have}/{total}</font>`, RichText = true, Font = F.Title, TextSize = 20, Parent = parent })
 	local track = UI.new("Frame", { BackgroundColor3 = C.StoreEdge, Position = UDim2.fromOffset(0, y + 22), Size = UDim2.new(1, 0, 0, 10), Parent = parent }, { UI.corner(5) })
 	UI.new("Frame", { BackgroundColor3 = C.Coin, Size = UDim2.fromScale(if total > 0 then have / total else 0, 1), Parent = track }, { UI.corner(4) })
 end
@@ -174,25 +174,25 @@ end
 local function detailStats(y: number, stats: any): number
 	for _, name in STAT_ORDER do
 		local v = stats[name]
-		UI.label({ Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(90, 20), Text = name, Font = F.Bold, TextSize = 14, Parent = detail })
-		UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, y), Size = UDim2.fromOffset(60, 20), Text = UI.formatNumber(v), Font = F.Bold, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Parent = detail })
-		local track = UI.new("Frame", { BackgroundColor3 = C.StoreEdge, Position = UDim2.fromOffset(90, y + 7), Size = UDim2.new(1, -160, 0, 6), Parent = detail }, { UI.corner(3) })
-		UI.new("Frame", { BackgroundColor3 = STAT_COLORS[name], Size = UDim2.fromScale(math.clamp(v / UIConfig.StatBarMax[name], 0.04, 1), 1), Parent = track }, { UI.corner(3) })
-		y += 26
+		UI.label({ Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(104, 26), Text = name, Font = F.Title, TextSize = 19, Parent = detail })
+		UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, y), Size = UDim2.fromOffset(62, 26), Text = UI.formatNumber(v), Font = F.Title, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Right, Parent = detail })
+		local track = UI.new("Frame", { BackgroundColor3 = C.StoreEdge, Position = UDim2.fromOffset(106, y + 8), Size = UDim2.new(1, -176, 0, 11), Parent = detail }, { UI.corner(5) })
+		UI.new("Frame", { BackgroundColor3 = STAT_COLORS[name], Size = UDim2.fromScale(math.clamp(v / UIConfig.StatBarMax[name], 0.04, 1), 1), Parent = track }, { UI.corner(5) })
+		y += 30
 	end
 	return y
 end
 
 local function detailHeader(name: string, rarityId: string, sub: string): number
 	local r = rarityOf(rarityId)
-	UI.label({ Size = UDim2.new(1, 0, 0, 32), Text = name, Font = F.Title, TextSize = 26, TextTruncate = Enum.TextTruncate.AtEnd, Parent = detail })
-	UI.label({ Position = UDim2.fromOffset(0, 36), Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = r.Color, Text = `  {r.DisplayName:upper()}  `, Font = F.Bold, TextSize = 12, TextColor3 = C.Background, Parent = detail })
-	UI.label({ Position = UDim2.fromOffset(0, 64), Size = UDim2.new(1, 0, 0, 18), Text = sub, Font = F.Bold, TextSize = 14, Parent = detail })
-	return 92
+	UI.label({ Size = UDim2.new(1, 0, 0, 40), Text = name, Font = F.Title, TextSize = 34, TextTruncate = Enum.TextTruncate.AtEnd, Parent = detail })
+	UI.label({ Position = UDim2.fromOffset(0, 44), Size = UDim2.fromOffset(0, 28), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = r.Color, Text = `  {r.DisplayName:upper()}  `, Font = F.Title, TextSize = 18, TextColor3 = C.Background, Parent = detail })
+	UI.label({ Position = UDim2.fromOffset(0, 80), Size = UDim2.new(1, 0, 0, 24), Text = sub, Font = F.Title, TextSize = 19, Parent = detail })
+	return 112
 end
 
 local function actionButton(y: number, text: string, color: Color3, enabled: boolean, onClick: () -> ())
-	local b = UI.button({ Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = if enabled then color else C.Stroke, Text = text, TextSize = 17, Parent = detail }, onClick)
+	local b = UI.button({ Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = if enabled then color else C.Stroke, Text = text, TextSize = 22, Parent = detail }, onClick)
 	b.Active = enabled
 end
 
@@ -206,10 +206,10 @@ local function renderInventoryDetail(s: any, g: any?)
 	end
 	local def = g.def
 	local y = detailHeader(def.Name, def.Rarity, `{def.Category} from {def.Region}`)
-	UI.label({ Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 40), Text = def.Description, TextSize = 13, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = detail })
-	y = detailStats(y + 48, def.Stats)
-	UI.label({ Position = UDim2.fromOffset(0, y + 4), Size = UDim2.new(1, 0, 0, 20), Text = `You own <b>{g.count}</b>`, RichText = true, Font = F.Bold, TextSize = 15, Parent = detail })
-	y += 34
+	UI.label({ Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 48), Text = def.Description, Font = F.Bold, TextSize = 18, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = detail })
+	y = detailStats(y + 54, def.Stats)
+	UI.label({ Position = UDim2.fromOffset(0, y + 4), Size = UDim2.new(1, 0, 0, 26), Text = `You own <b>{g.count}</b>`, RichText = true, Font = F.Title, TextSize = 21, Parent = detail })
+	y += 40
 	if g.equippedUid then
 		actionButton(y, "Unequip", C.Secondary, true, function()
 			Remotes.EquipVehicle:FireServer("")
@@ -227,7 +227,7 @@ local function renderInventoryDetail(s: any, g: any?)
 			break
 		end
 	end
-	actionButton(y + 52, if sellUid then `Sell 💰 {UI.formatNumber(def.SellValue)}` else "Equipped, can't sell", C.Danger, sellUid ~= nil, function()
+	actionButton(y + 60, if sellUid then `Sell 💰 {UI.formatNumber(def.SellValue)}` else "Equipped, can't sell", C.Danger, sellUid ~= nil, function()
 		if sellUid then
 			Remotes.SellVehicle:FireServer(sellUid)
 		end
@@ -277,23 +277,24 @@ local function renderBestiaryDetail(e: any?)
 			progressBar(detail, y, region.DisplayName, rh, rt)
 			y += 44
 		end
-		UI.label({ Position = UDim2.fromOffset(0, y + 8), Size = UDim2.new(1, 0, 0, 40), Text = "Pick a card to see it up close.", Font = F.Bold, TextSize = 14, TextWrapped = true, Parent = detail })
+		UI.label({ Position = UDim2.fromOffset(0, y + 8), Size = UDim2.new(1, 0, 0, 40), Text = "Pick a card to see it up close.", Font = F.Bold, TextSize = 18, TextWrapped = true, Parent = detail })
 		return
 	end
 	if not e.Discovered then
 		detailHeader("???", e.Rarity, `Found in {e.Region}`)
-		UI.label({ Position = UDim2.fromOffset(0, 100), Size = UDim2.new(1, 0, 0, 60), Text = "Not discovered yet. Keep fishing to find it!", TextSize = 14, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = detail })
+		UI.label({ Position = UDim2.fromOffset(0, 120), Size = UDim2.new(1, 0, 0, 70), Text = "Not discovered yet. Keep fishing to find it!", Font = F.Bold, TextSize = 19, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = detail })
 		return
 	end
 	local y = detailHeader(e.Name, e.Rarity, `{e.Category} from {e.Region}`)
-	UI.label({ Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 40), Text = e.Description, TextSize = 13, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = detail })
-	y = detailStats(y + 48, e.Stats)
+	UI.label({ Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 48), Text = e.Description, Font = F.Bold, TextSize = 18, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = detail })
+	y = detailStats(y + 54, e.Stats)
 	UI.label({
 		Position = UDim2.fromOffset(0, y + 6),
-		Size = UDim2.new(1, 0, 0, 44),
+		Size = UDim2.new(1, 0, 0, 56),
+		Font = F.Bold,
 		Text = `First caught <b>{os.date("%Y-%m-%d", e.FirstCaught)}</b><br/>Total caught <b>{UI.formatNumber(e.Count)}</b>`,
 		RichText = true,
-		TextSize = 14,
+		TextSize = 18,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = detail,
 	})
@@ -409,7 +410,7 @@ function InventoryController.Init()
 	})
 	titleLabel = panel:FindFirstChild("Title") :: TextLabel
 	titleIcon = panel:FindFirstChildOfClass("ImageLabel") :: ImageLabel
-	grid.Size -= UDim2.fromOffset(330, 0)
+	grid.Size -= UDim2.fromOffset(354, 0)
 	filterButton = UI.button({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -64, 0, 14),
@@ -422,8 +423,20 @@ function InventoryController.Init()
 		render()
 	end)
 
-	local side = UI.new("Frame", { BackgroundColor3 = C.StoreCard, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 70), Size = UDim2.new(0, 316, 1, -86), Parent = panel }, { UI.corner(18), UI.stroke(C.StoreEdge, 3) })
-	detail = UI.new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 16), Size = UDim2.new(1, -32, 1, -32), Parent = side })
+	local side = UI.new("Frame", { BackgroundColor3 = C.StoreCard, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 70), Size = UDim2.new(0, 340, 1, -86), Parent = panel }, { UI.corner(18), UI.stroke(C.StoreEdge, 3) })
+	-- scrolls when the window is short (phones): the detail is laid out top-down in fixed rows
+	detail = UI.new("ScrollingFrame", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(16, 16),
+		Size = UDim2.new(1, -24, 1, -32),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = C.StoreEdge,
+		VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+		Parent = side,
+	}) :: any
 end
 
 function InventoryController.Start()

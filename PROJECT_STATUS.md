@@ -112,7 +112,7 @@ O que existe e serve ao MVP:
 | P7 | 1.814 partes com `CastShadow = true` — irrelevante enquanto `GlobalShadows = false`; limpar se as sombras forem religadas. | Baixa |
 | P8 | Desempenho (FPS, memória, celular) **nunca medido**. ~3.500 peças e malhas até 18k tris cada. | Média |
 | P9 | Arena: colisores e limites existem, mas nunca foi testado dirigir um veículo nela. | — |
-| P11 | Janelas grandes (loja, inventário) encolhem com `UI.fit` para ~0,5 no celular pequeno: o texto dos cartões fica perto de 6 px. Precisa de um layout de janela para celular. | Média |
+| P11 | ~~Janelas grandes encolhiam para ~0,5 no celular (texto ~6 px).~~ **Corrigido (2026-12-16):** em telas baixas a janela perde só altura (mín. 340) e o conteúdo rola. No A06 o painel de detalhes fica todo ≥10 px; Equip/Sell ficam abaixo da dobra (é preciso rolar). Loja no celular e Bestiário "???" ainda sem screenshot. | Baixa |
 | P12 | Os sons nunca foram ouvidos nos testes (o MCP não reproduz áudio); o som de captura comum dura ~5 s, mais que o título (3,5 s). | Baixa |
 | P13 | No Device Simulator os cliques do MCP não chegam aos botões; interações em celular só foram testadas por código. | Baixa (ferramenta) |
 | P10 | Divergências de documentação: Blender 5.3 (não 4.5.17); exportação em GLB (não FBX); iluminação atual é "tarde clara cartoon" (14:48) e não "fim de tarde". | Baixa |
