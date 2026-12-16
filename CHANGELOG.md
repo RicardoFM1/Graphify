@@ -1,5 +1,11 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Sons, moedas voando, tutorial completo e ajuste para celular
+- **Sons** (`UIConfig.Sounds` + `src/client/Sfx.luau`): só bibliotecas licenciadas pela Roblox. Moedas: ProSoundEffects "Coins Or Keys Jingle 6". Captura comum: APM "Spinning Around (b)". Epic / Legendary / Mythical: APM "Victorious Journey Sting", "Global Success StingA", "Winning Spirit". Tocados localmente com `PlayLocalSound` e pré-carregados.
+- **Moedas voando**: ganhos (captura, venda, batalha, Robux) viram 3–8 moedas que voam até o contador; o número sobe quando a primeira chega, com som e um "pop" no ícone. Moedas de captura saem da linha "+N coins" do título (o servidor manda o saldo antes do Success, então o HUD segura o valor até o título aparecer; libera sozinho em 15 s). Gastos só atualizam o número.
+- **Tutorial**: 4 passos com uma dica de "como fazer" embaixo do texto grande. Pegar um veículo (lançar, fisgar, recolher), equipar na garagem, vencer uma batalha, comprar uma melhoria na loja (por último, porque o dinheiro inicial não paga a melhoria mais barata). "Click" vira "Tap" em telas de toque. Jogadores antigos que nunca compraram melhoria vão ver o passo novo.
+- **Celular**: `UIConfig.MinScale` 0,7 → 0,6 (a coluna da esquerda cortava o STORE no Galaxy A06). Em tela de toque, a coluna de teleporte fica no topo, menor, longe do botão de pulo. O título de captura encolhe nomes longos (`TextScaled`, máximo 64).
+
 ## 2026-12-15 — Chão, vara, viagem rápida, vendedor, produtos Robux e título de captura
 - **Chão** (no place, não no git): `GrassTop` estava em Y 5,5 e deslocado; voltou para Y 10 alinhado com `GrassSide`. O plano `SeaWater` passava por baixo do lago (faixa verde/azul na borda): virou 4 faixas com um buraco sobre o lago. Peças de `Island` e `Sea` travadas (`Locked`) contra arrastos acidentais.
 - **Vara torta depois da pesca**: `updateRod` usa `Tool.Grip` como ângulo de repouso em vez de um C1 guardado (que às vezes era anterior ao Grip do servidor).

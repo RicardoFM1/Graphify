@@ -224,3 +224,17 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | HUD da vara não sobrepõe a isca | ✅ Studio (screenshot) |
 | Celular | ⏳ Não testado |
 
+## Sons, moedas, tutorial, celular (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Os 5 sons carregam (IsLoaded, TimeLength > 0) | ✅ Studio (1,2 s a 8 s) |
+| Som tocando de verdade (ouvido) | ⏳ Não verificável pelo MCP; conferir jogando |
+| Moedas de captura esperam o título e o contador chega ao saldo final | ✅ Studio (3 capturas, contador 423 = saldo) |
+| Moedas voando ao vender | ✅ Studio (screenshot) |
+| Tutorial com dica em 2 linhas | ✅ Studio (passo 4 forçado numa cópia local; desfeito) |
+| Conta nova faz os 4 passos em sequência | ⏳ Não testado de ponta a ponta |
+| Galaxy A06 (800×360): colunas inteiras, teleporte longe do pulo, título longo cabe, loja cabe | ✅ Device Simulator (screenshots) |
+| iPad 6ª geração (1024×768) | ✅ Device Simulator (screenshot) |
+| Toque real em botões no simulador | ⏳ O clique do MCP não chega aos botões no simulador; janela aberta por código |
+| Retrato (portrait) | ⏳ Não testado (o jogo é paisagem) |
+

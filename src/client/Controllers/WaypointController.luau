@@ -22,6 +22,8 @@ local WaypointController = {}
 local folder: Folder
 local anchors: { [string]: BasePart } = {} -- landmark key -> part at its Target (guide end)
 local banner: TextLabel
+local hint: TextLabel
+local CLICK = if game:GetService("UserInputService").TouchEnabled and not game:GetService("UserInputService").MouseEnabled then "Tap" else "Click"
 local beam: Beam
 local feet: Attachment? = nil
 local step: any = nil
@@ -116,6 +118,7 @@ local function refresh()
 	beam.Enabled = step ~= nil
 	if step then
 		banner.Text = step.Text
+		hint.Text = (step.Hint or ""):gsub("{Click}", CLICK)
 		local target = anchors[step.Landmark]
 		beam.Attachment1 = target:FindFirstChildOfClass("Attachment") or UI.new("Attachment", { Parent = target })
 	end
@@ -157,20 +160,39 @@ function WaypointController.Init()
 		Visible = false,
 		Parent = root,
 	})
+	-- the "how" line; a child of the banner so it shows, hides and bobs with it
+	hint = UI.label({
+		Name = "Hint",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 1, 2),
+		Size = UDim2.fromOffset(760, 64), -- two lines at 24
+		Text = "",
+		Font = F.Title,
+		TextSize = 24,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Parent = banner,
+	})
 	local outline = banner:FindFirstChild("TextOutline") :: UIStroke?
 	if outline then
 		outline.Thickness = 6
 	end
 	-- quick-travel column on the right edge; the server validates and moves the player
+	-- touch screens: pinned to the top and a bit smaller, clear of the jump button bottom-right
+	local touch = CLICK == "Tap"
 	local travel = UI.new("Frame", {
 		Name = "Travel",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -20, 0.5, 0),
+		AnchorPoint = Vector2.new(1, if touch then 0 else 0.5),
+		Position = if touch then UDim2.new(1, -12, 0, 10) else UDim2.new(1, -20, 0.5, 0),
 		Size = UDim2.fromOffset(76, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Parent = root,
-	}, { UI.new("UIListLayout", { Padding = UDim.new(0, 22), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	}, {
+		UI.new("UIListLayout", { Padding = UDim.new(0, if touch then 12 else 22), SortOrder = Enum.SortOrder.LayoutOrder }),
+		UI.new("UIScale", { Scale = if touch then 0.8 else 1 }),
+	})
 	for i, d in WaypointConfig.Travel do
 		local b = UI.button({ Name = d.Key .. "Travel", LayoutOrder = i, Size = UDim2.fromOffset(76, 76), BackgroundColor3 = C.Secondary, Text = "", Parent = travel }, function()
 			Remotes.Travel:FireServer(d.Key)

@@ -24,10 +24,13 @@ return table.freeze({
 	}),
 
 	-- First unfinished step is shown. Done(state) reads the replicated profile only, so the
-	-- tutorial needs no saving of its own and resumes on rejoin.
+	-- tutorial needs no saving of its own and resumes on rejoin. Hint is the "how" line under
+	-- the big text; {Click} becomes "Tap" on touch screens. The upgrade step comes last, once
+	-- catches and a battle win have paid for it (starting cash is below the cheapest upgrade).
 	Tutorial = table.freeze({
 		table.freeze({
 			Text = "Catch a vehicle!",
+			Hint = "Go to the oil lake, hold {Click} and release to cast. {Click} fast when it bites, then hold to reel!",
 			Landmark = "Lake",
 			Done = function(s: any): boolean
 				return s.Stats.TotalCatches > 0
@@ -35,6 +38,7 @@ return table.freeze({
 		}),
 		table.freeze({
 			Text = "Equip it in the Garage!",
+			Hint = "At the Garage press Open Garage, pick your vehicle and press Equip.",
 			Landmark = "Garage",
 			Done = function(s: any): boolean
 				return s.EquippedVehicle ~= nil
@@ -42,9 +46,18 @@ return table.freeze({
 		}),
 		table.freeze({
 			Text = "Win a battle!",
+			Hint = "At the Arena gate press Battle! Drive and fire at the enemy vehicle.",
 			Landmark = "Arena",
 			Done = function(s: any): boolean
 				return s.Stats.BattlesWon > 0
+			end,
+		}),
+		table.freeze({
+			Text = "Buy a rod upgrade!",
+			Hint = "Talk to the Rod Seller, open Upgrades and buy one. Sell extra vehicles in your Inventory for coins.",
+			Landmark = "Shop",
+			Done = function(s: any): boolean
+				return next(s.Upgrades) ~= nil
 			end,
 		}),
 	}),

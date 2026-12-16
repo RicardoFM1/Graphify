@@ -624,6 +624,7 @@ local function onState(msg: any)
 			end
 		end)
 	elseif state == "Success" then
+		HudController.holdCoins()
 		stopMinigame()
 		local top = bobber and bobber.PrimaryPart
 		local from = (if top then top.Position else bobberAt) + Vector3.new(0, 3, 0)
@@ -638,7 +639,7 @@ local function onState(msg: any)
 			if rarity and rarity.Order >= FishingConfig.CutsceneMinOrder then
 				CatchCutsceneController.play(msg, icon, function()
 					icon:Destroy()
-					CatchRevealController.show(msg)
+					HudController.releaseCoins(CatchRevealController.show(msg))
 				end)
 			else
 				local bb = icon:FindFirstChildOfClass("BillboardGui")
@@ -648,7 +649,7 @@ local function onState(msg: any)
 				task.delay(0.2, function()
 					icon:Destroy()
 				end)
-				CatchRevealController.show(msg)
+				HudController.releaseCoins(CatchRevealController.show(msg))
 			end
 		end)
 	elseif state == "Failed" or state == "Cancelled" then

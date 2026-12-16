@@ -35,6 +35,16 @@ return table.freeze({
 		Bold = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Heavy),
 	}),
 	-- HUD icons drawn by tools/draw_ui_icons.py (exports/icons/ui), uploaded as image assets
+	-- Sound effects: only Roblox-licensed libraries (ProSoundEffects, APM Music) or sounds bundled
+	-- with the engine (rbxasset://). Catch* keys are picked by rarity Id, falling back to Catch.
+	Sounds = table.freeze({
+		Coin = table.freeze({ Id = "rbxassetid://9113849492", Volume = 0.5 }), -- PSE "Coins Or Keys Jingle 6"
+		Catch = table.freeze({ Id = "rbxassetid://1839881844", Volume = 0.5 }), -- APM "Spinning Around (b)"
+		CatchEpic = table.freeze({ Id = "rbxassetid://94590027038118", Volume = 0.6 }), -- APM "Victorious Journey Sting"
+		CatchLegendary = table.freeze({ Id = "rbxassetid://1848016523", Volume = 0.6 }), -- APM "Global Success StingA"
+		CatchMythical = table.freeze({ Id = "rbxassetid://1836860398", Volume = 0.7 }), -- APM "Winning Spirit"
+	}),
+
 	Icons = table.freeze({
 		Inventory = "rbxassetid://86744001877953",
 		Bestiary = "rbxassetid://111734296795650",
@@ -60,7 +70,7 @@ return table.freeze({
 	Radius = 14,
 	StrokeThickness = 3,
 	DesignSize = Vector2.new(1280, 720), -- layouts are authored at this size and scaled by UIScale
-	MinScale = 0.7, -- below this phone text gets unreadable; big panels shrink themselves with UI.fit
+	MinScale = 0.6, -- 0.6 so the left button column fits short phones (Galaxy A06: 280 px of safe height)
 	MaxScale = 1.35,
 	Tween = table.freeze({ Fast = 0.12, Normal = 0.25, Slow = 0.45 }),
 	-- bar maxima for vehicle stat tiles (display only)

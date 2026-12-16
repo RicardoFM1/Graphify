@@ -10,6 +10,7 @@ local Config = ReplicatedStorage.Shared.Config
 local RarityConfig = require(Config.RarityConfig)
 local UIConfig = require(Config.UIConfig)
 local UI = require(script.Parent.Parent.UI)
+local Sfx = require(script.Parent.Parent.Sfx)
 
 local C, F = UI.Colors, UI.Fonts
 
@@ -37,9 +38,11 @@ function CatchRevealController.hide()
 	end
 end
 
-function CatchRevealController.show(p: any)
+-- Returns the screen position of the "+coins" line, where the earned coins fly from.
+function CatchRevealController.show(p: any): Vector2
 	CatchRevealController.hide()
 	local rarity = RarityConfig.ById[p.Rarity] or RarityConfig.List[1]
+	Sfx.play(if UIConfig.Sounds["Catch" .. rarity.Id] then "Catch" .. rarity.Id else "Catch")
 	local hex = rarity.Color:ToHex()
 
 	local frame = UI.new("Frame", {
@@ -55,16 +58,17 @@ function CatchRevealController.show(p: any)
 	local pop = UI.new("UIScale", { Name = "Pop", Scale = 0.3 * fit, Parent = frame })
 	UI.tween(pop, UIConfig.Tween.Slow, { Scale = fit }, Enum.EasingStyle.Back)
 
-	UI.label({
+	local caught = UI.label({
 		Name = "Caught",
 		Size = UDim2.new(1, 0, 0, 72),
 		RichText = true,
 		Text = `You caught <font color="#{hex}">{p.Name}</font>{if p.IsNew then ' <font color="#FF5A5A">NEW!</font>' else ""}`,
 		Font = F.Title,
-		TextSize = 64,
+		TextScaled = true, -- long names shrink to the frame instead of running into the side buttons
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Parent = frame,
 	})
+	UI.new("UITextSizeConstraint", { MaxTextSize = 64, Parent = caught })
 	local odds = UI.label({
 		Name = "Odds",
 		Position = UDim2.fromOffset(0, 74),
@@ -104,6 +108,10 @@ function CatchRevealController.show(p: any)
 			CatchRevealController.hide()
 		end
 	end)
+	-- the pop scale is still growing, so compute where the coin line settles instead of reading it:
+	-- frame top at 14% of the root, line centre 133 design px below, times the frame's and root's scale
+	local kr = (root:FindFirstChildOfClass("UIScale") :: UIScale).Scale
+	return Vector2.new(root.AbsolutePosition.X + root.AbsoluteSize.X / 2, root.AbsolutePosition.Y + 0.14 * root.AbsoluteSize.Y + 133 * fit * kr)
 end
 
 function CatchRevealController.Init()

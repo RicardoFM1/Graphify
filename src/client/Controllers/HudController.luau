@@ -6,6 +6,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
 local Config = ReplicatedStorage.Shared.Config
 local RodConfig = require(Config.RodConfig)
@@ -14,6 +15,7 @@ local FishingConfig = require(Config.FishingConfig)
 local UIConfig = require(Config.UIConfig)
 local UI = require(script.Parent.Parent.UI)
 local State = require(script.Parent.Parent.State)
+local Sfx = require(script.Parent.Parent.Sfx)
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local C, F = UI.Colors, UI.Fonts
@@ -63,9 +65,11 @@ local function pill(props: { [string]: any }): Frame
 	return p
 end
 
+local cashCoin: ImageLabel
+
 local function buildCash(): TextLabel
 	local p = pill({ Name = "Cash", Position = UDim2.fromOffset(24, 22), Size = UDim2.fromOffset(230, 52), Parent = root })
-	UI.coin({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.fromOffset(42, 42), Parent = p })
+	cashCoin = UI.coin({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.fromOffset(42, 42), Parent = p })
 	return UI.label({
 		Name = "Amount",
 		Position = UDim2.fromOffset(54, 0),
@@ -251,28 +255,103 @@ function HudController.Init()
 	buildRodCard()
 end
 
-function HudController.Start()
-	local shownCash: number? = nil
-	State.changed:Connect(function(s)
-		if shownCash and s.Cash ~= shownCash then
-			-- count up/down so earnings are felt
-			local from, to = shownCash, s.Cash
-			task.spawn(function()
-				local t0 = os.clock()
-				while os.clock() - t0 < 0.5 do
-					local k = (os.clock() - t0) / 0.5
-					cashLabel.Text = UI.formatNumber(from + (to - from) * k)
-					task.wait()
+-- Coins earned fly from where they came from to the counter; the number counts up when the
+-- first one lands. Catch coins wait for the catch title (FishingController holds them), since
+-- the server sends the new balance just before the Success message.
+local shownCash: number? = nil -- what the counter shows (or will, once a burst lands)
+local holding = false
+local heldFrom: number? = nil
+local countToken = 0
+local COIN_FLY = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+
+local function countTo(from: number, to: number)
+	countToken += 1
+	local token = countToken
+	local t0 = os.clock()
+	while os.clock() - t0 < 0.5 and token == countToken do
+		cashLabel.Text = UI.formatNumber(from + (to - from) * (os.clock() - t0) / 0.5)
+		task.wait()
+	end
+	if token == countToken then
+		cashLabel.Text = UI.formatNumber(to)
+	end
+end
+
+-- screenPos: absolute screen pixels (any ScreenGui with the default insets)
+local function burst(screenPos: Vector2?, from: number, to: number)
+	local k = (root:FindFirstChildOfClass("UIScale") :: UIScale).Scale
+	local start = if screenPos then (screenPos - root.AbsolutePosition) / k else root.AbsoluteSize / k / 2
+	local target = (cashCoin.AbsolutePosition + cashCoin.AbsoluteSize / 2 - root.AbsolutePosition) / k
+	local n = math.clamp(math.ceil((to - from) / 10), 3, 8) -- capped: a 50k pack is still 8 coins
+	local landed = false
+	for i = 1, n do
+		local c = UI.coin({
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(start.X + math.random(-60, 60), start.Y + math.random(-30, 30)),
+			Size = UDim2.fromOffset(0, 0),
+			ZIndex = 20,
+			Parent = root,
+		})
+		UI.tween(c, 0.15, { Size = UDim2.fromOffset(44, 44) }, Enum.EasingStyle.Back)
+		task.delay(0.15 + (i - 1) * 0.06, function()
+			local tw = TweenService:Create(c, COIN_FLY, { Position = UDim2.fromOffset(target.X, target.Y), Size = UDim2.fromOffset(30, 30) })
+			tw.Completed:Once(function()
+				c:Destroy()
+				if not landed then
+					landed = true
+					Sfx.play("Coin")
+					task.spawn(countTo, from, to)
 				end
-				cashLabel.Text = UI.formatNumber(to)
+				local pop = cashCoin:FindFirstChildOfClass("UIScale") or UI.new("UIScale", { Parent = cashCoin })
+				pop.Scale = 1.25
+				UI.tween(pop, 0.15, { Scale = 1 })
+			end)
+			tw:Play()
+		end)
+	end
+end
+
+-- Called by FishingController on a Success, before the title shows.
+function HudController.holdCoins()
+	holding = true
+	task.delay(15, function() -- never leave coins stuck if the reveal is skipped
+		if holding then
+			HudController.releaseCoins(nil)
+		end
+	end)
+end
+
+-- Called with the catch title's coin line position once it is on screen.
+function HudController.releaseCoins(screenPos: Vector2?)
+	holding = false
+	local from = heldFrom
+	heldFrom = nil
+	if from and shownCash and shownCash > from then
+		burst(screenPos, from, shownCash)
+	end
+end
+
+function HudController.Start()
+	State.changed:Connect(function(s)
+		local from = shownCash
+		shownCash = s.Cash
+		if from and s.Cash > from then
+			-- wait a beat: a catch's Success (and holdCoins) arrives right after the balance
+			task.delay(0.2, function()
+				if holding then
+					heldFrom = heldFrom or from
+				else
+					burst(nil, from, s.Cash)
+				end
 			end)
 		else
+			countToken += 1
 			cashLabel.Text = UI.formatNumber(s.Cash)
 		end
-		shownCash = s.Cash
 		render(s)
 	end)
 	if State.get() then
+		shownCash = State.get().Cash
 		cashLabel.Text = UI.formatNumber(State.get().Cash)
 		render(State.get())
 	end
