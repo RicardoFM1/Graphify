@@ -1,5 +1,14 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Chão, vara, viagem rápida, vendedor, produtos Robux e título de captura
+- **Chão** (no place, não no git): `GrassTop` estava em Y 5,5 e deslocado; voltou para Y 10 alinhado com `GrassSide`. O plano `SeaWater` passava por baixo do lago (faixa verde/azul na borda): virou 4 faixas com um buraco sobre o lago. Peças de `Island` e `Sea` travadas (`Locked`) contra arrastos acidentais.
+- **Vara torta depois da pesca**: `updateRod` usa `Tool.Grip` como ângulo de repouso em vez de um C1 guardado (que às vezes era anterior ao Grip do servidor).
+- **Viagem rápida**: `TravelService` + remote `Travel` (só a chave do destino; servidor checa vivo, fora de batalha, 3 s de intervalo) e botões Lake / Shop / Garage / Battle na lateral direita (`WaypointConfig.Travel`). Ícones novos `Travel_garage` e `Travel_battle`.
+- **Vendedor** atrás do balcão, com o tampo na cintura e camisa azul; o prompt alcança 15 studs.
+- **Robux**: criados (fora de venda) os produtos Pocket Change 3746566010, Coin Bag 3746566063, Coin Chest 3746566067, Oil Baron 3746566071 e o passe 2x Coins 2124995444; IDs em `StoreConfig`.
+- **Captura**: o cartão "YOU CAUGHT" virou um título grande no topo, "You caught <Nome>" com o nome na cor da raridade e "RARIDADE - 1/N" embaixo, com o N subindo como um contador. Some sozinho em 3,5 s.
+- HUD da vara: nome em até duas linhas, sem passar por baixo do botão da isca.
+
 ## 2026-12-15 — Painéis no estilo da Store, placas do mapa e tutorial
 - Inventory, Bestiary e Top Catches agora usam `UI.window` (moldura azul, título grande, X, abas com ícone). Textos sem "·" e maiores.
 - Tokens `Panel`, `PanelDark` e `Stroke` passaram para a paleta azul da Store: HUD, pesca, revelação e batalha seguem o mesmo visual.

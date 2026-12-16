@@ -180,8 +180,9 @@ local function buildRodCard()
 		Parent = card,
 	}, toggleRod)
 	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = UIConfig.Icons.Rod, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.86, 0.86), Parent = rodButton })
-	rodName = UI.label({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 82, 0.36, 0), Size = UDim2.fromOffset(220, 30), Font = F.Title, TextSize = 22, Parent = card })
-	rodState = UI.label({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 82, 0.74, 0), Size = UDim2.fromOffset(220, 18), TextSize = 12, TextColor3 = C.Muted, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
+	-- the name wraps to two lines so long rod names stay clear of the bait chip on the right
+	rodName = UI.label({ Position = UDim2.fromOffset(82, 4), Size = UDim2.fromOffset(212, 50), Font = F.Title, TextSize = 19, TextWrapped = true, Parent = card })
+	rodState = UI.label({ Position = UDim2.fromOffset(82, 54), Size = UDim2.fromOffset(212, 16), TextSize = 12, TextColor3 = C.Muted, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
 
 	local chip = UI.button({
 		Name = "BaitChip",

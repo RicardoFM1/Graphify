@@ -208,3 +208,19 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | 4 placas criadas e flutuando | ✅ Studio (propriedades); ⏳ visual: o screenshot não mostra BillboardGui |
 | Conta nova faz os 3 passos em sequência | ⏳ Não testado de ponta a ponta |
 | Celular | ⏳ Não testado |
+
+## Chão, vara, viagem, vendedor, Robux, título de captura (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Ilha verde, sem faixa na borda do lago | ✅ Studio (screenshots Edit e Play) |
+| Vara volta ao ângulo certo após captura bem-sucedida (C1 = Tool.Grip) | ✅ Studio |
+| Viagem para Garage, Arena, Lake, Shop pelo remote; chave inválida ignorada | ✅ Studio (posições conferidas) |
+| Botão Shop da lateral teleporta | ✅ Studio (clique) |
+| Viagem bloqueada durante batalha | ⏳ Só inspeção |
+| Vendedor atrás do balcão | ✅ Studio (screenshot) |
+| Loja de Robux mostra preços dos 4 pacotes; passe aparece | ✅ Studio (conta dona aparece como OWNED, esperado) |
+| Compra real de pacote / ProcessReceipt com produto real | ⏳ Não testado (produtos fora de venda) |
+| Título "You caught" com cor e 1/N após captura real | ✅ Studio (Military Truck, UNCOMMON - 1/4) |
+| HUD da vara não sobrepõe a isca | ✅ Studio (screenshot) |
+| Celular | ⏳ Não testado |
+

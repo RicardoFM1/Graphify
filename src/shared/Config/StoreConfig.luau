@@ -6,14 +6,14 @@
 
 return table.freeze({
 	CoinPacks = table.freeze({
-		table.freeze({ Id = 0, Coins = 1000, Robux = 25, Name = "Pocket Change" }),
-		table.freeze({ Id = 0, Coins = 5000, Robux = 99, Name = "Coin Bag" }),
-		table.freeze({ Id = 0, Coins = 15000, Robux = 249, Name = "Coin Chest" }),
-		table.freeze({ Id = 0, Coins = 50000, Robux = 699, Name = "Oil Baron" }),
+		table.freeze({ Id = 3746566010, Coins = 1000, Robux = 25, Name = "Pocket Change" }),
+		table.freeze({ Id = 3746566063, Coins = 5000, Robux = 99, Name = "Coin Bag" }),
+		table.freeze({ Id = 3746566067, Coins = 15000, Robux = 249, Name = "Coin Chest" }),
+		table.freeze({ Id = 3746566071, Coins = 50000, Robux = 699, Name = "Oil Baron" }),
 	}),
 	Passes = table.freeze({
 		DoubleCoins = table.freeze({
-			Id = 0,
+			Id = 2124995444,
 			Robux = 149,
 			Name = "2x Coins",
 			Description = "Double coins from every catch and battle win, forever.",
