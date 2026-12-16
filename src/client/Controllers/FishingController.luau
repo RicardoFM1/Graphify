@@ -28,7 +28,8 @@ local FishingController = {}
 local state = "Idle"
 local rodTool: Tool? = nil
 local holding = { mouse = false, pad = false }
-local touches: { [InputObject]: true } = {} -- screen touches held for reeling (not thumbstick/jump/GUI)
+local touches: { [InputObject]: Vector3 } = {} -- screen touches held (not thumbstick/jump/GUI) -> start position
+local DRAG_PX = 30 -- a touch that moves this far is a camera drag, not a cast
 
 -- World FX -------------------------------------------------------------------------
 
@@ -700,8 +701,18 @@ local function watchCharacter(char: Model)
 		-- wire here, not only in ChildAdded: the server can parent the rod before this script runs
 		if rodTool and not wired[rodTool] then
 			wired[rodTool] = true -- tools move between Backpack and character on every equip; wire once
-			rodTool.Activated:Connect(FishingController.action)
-			rodTool.Deactivated:Connect(releaseCharge)
+			-- on touch Roblox fires Activated only when the finger lifts (Deactivated right after), so a
+			-- hold could never charge: touch is handled by InputBegan/InputEnded below instead
+			rodTool.Activated:Connect(function()
+				if UserInputService:GetLastInputType() ~= Enum.UserInputType.Touch then
+					FishingController.action()
+				end
+			end)
+			rodTool.Deactivated:Connect(function()
+				if UserInputService:GetLastInputType() ~= Enum.UserInputType.Touch then
+					releaseCharge()
+				end
+			end)
 		end
 		if not rodTool then
 			stopCharge()
@@ -737,7 +748,18 @@ function FishingController.Start()
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 and not processed then
 			holding.mouse = true
 		elseif input.UserInputType == Enum.UserInputType.Touch and not processed then
-			touches[input] = true
+			touches[input] = input.Position
+			-- finger down starts the charge / hooks on a bite; facing the wrong way is told on lift
+			if state ~= "Reeling" and not (state == "Idle" and not facingWater()) then
+				FishingController.action()
+			end
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		local from = touches[input]
+		if from and (input.Position - from).Magnitude > DRAG_PX then
+			touches[input] = nil -- camera drag: cancel without casting
+			stopCharge()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
@@ -747,9 +769,12 @@ function FishingController.Start()
 			holding.mouse = false
 		elseif input.UserInputType == Enum.UserInputType.Touch then
 			if not touches[input] then
-				return -- thumbstick / jump / GUI touch: not the finger holding the cast
+				return -- thumbstick / jump / GUI touch / camera drag: not the finger holding the cast
 			end
 			touches[input] = nil
+			if state == "Idle" and not charging and not facingWater() then
+				FishingController.action() -- a still tap facing away: shows "Face the oil to cast!"
+			end
 		else
 			return
 		end

@@ -240,6 +240,10 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | Painel de detalhes do inventário: textos/status maiores, todos ≥10 px no A06 | ✅ Studio (medido: só os selos dos cards abaixo de 10 px, depois aumentados 13 → 17) |
 | Inventário no desktop: Equip e Sell visíveis sem rolar, números sem corte | ✅ Studio (screenshot, clique real) |
 | Selos dos cards maiores (17) | ⏳ Não testado (Studio desconectou) |
+| Celular: segurar carrega e soltar lança (antes só tocar lançava) | ✅ Studio, Device Simulator A06 com toque emulado (Casting → Waiting) |
+| Celular: arrastar para girar a câmera cancela a carga sem lançar | ✅ Studio, Device Simulator (medidor desliga ao passar de 30 px) |
+| Desktop: segurar e soltar com o mouse continua igual | ✅ Studio |
+| Celular: fisgar com toque e recolher segurando | ⏳ Não testado (o tempo de reação não dá para simular pelo MCP); só por inspeção |
 | Bestiário "???" e loja com o novo layout no celular | ⏳ Não testado |
 | iPad 6ª geração (1024×768) | ✅ Device Simulator (screenshot) |
 | Toque real em botões no simulador | ⏳ O clique do MCP não chega aos botões no simulador; janela aberta por código |

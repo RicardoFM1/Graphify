@@ -3,6 +3,7 @@
 
 ## 2026-12-16
 - Inventário e Bestiário: nome, raridade, origem, descrição e status dos veículos maiores (status 13–14 → 19–20 px, barras mais grossas); botões Equip/Sell maiores; título e raridade dos cards maiores.
+- Pesca no celular: segurar a tela carrega o lançamento e soltar lança. Antes o Roblox só disparava a ferramenta ao soltar o dedo, então só dava para tocar. Arrastar o dedo para girar a câmera cancela a carga.
 - Janelas no celular: em vez de encolher a janela inteira (texto ~6 px), telas baixas tiram só altura da janela e o conteúdo rola. Painéis de detalhe (inventário, loja) rolam.
 ## 2026-12-15 — Sons, moedas voando, tutorial completo e ajuste para celular
 - **Sons** (`UIConfig.Sounds` + `src/client/Sfx.luau`): só bibliotecas licenciadas pela Roblox. Moedas: ProSoundEffects "Coins Or Keys Jingle 6". Captura comum: APM "Spinning Around (b)". Epic / Legendary / Mythical: APM "Victorious Journey Sting", "Global Success StingA", "Winning Spirit". Tocados localmente com `PlayLocalSound` e pré-carregados.
