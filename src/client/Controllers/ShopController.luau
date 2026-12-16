@@ -1,5 +1,6 @@
 --!strict
--- Fishing Shop panel: opens from the counter's ProximityPrompt, lists rods, bait packs and rod upgrades.
+-- Fishing Shop (references/UI/Normal_shop_Rods.jpg): opens from the counter's ProximityPrompt.
+-- Tabs Rods / Bait / Upgrades, a grid of product cards and a detail panel for the selected one.
 -- Buying only sends a request; prices, ownership and cash are checked by ShopService.
 
 local Players = game:GetService("Players")
@@ -16,154 +17,292 @@ local State = require(script.Parent.Parent.State)
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local C, F = UI.Colors, UI.Fonts
+local Icons = UIConfig.ShopIcons
+
+local DETAIL_W = 270
+local ROD_TINT = { C.Danger, Color3.fromRGB(48, 120, 230), C.Coin }
+local STAT_NAMES = { FishingSpeed = "Bite speed", Luck = "Luck", ReelStrength = "Catch zone", FishingPower = "Reel power" }
+local STAT_ORDER = { "FishingSpeed", "Luck", "ReelStrength", "FishingPower" }
 
 local ShopController = {}
 local panel: Frame
-local list: ScrollingFrame
+local content: ScrollingFrame
+local detail: Frame
+local tabButtons: { [string]: TextButton } = {}
+local tab = "Rods"
+local selected: { [string]: string } = { Rods = RodConfig.List[1].Id, Bait = BaitConfig.List[1].Id, Upgrades = UpgradeConfig.List[1].Stat }
 local openPrompt: ProximityPrompt? = nil
 
-local function section(order: number, title: string)
-	UI.label({ LayoutOrder = order, Size = UDim2.new(1, 0, 0, 30), Text = title, Font = F.Title, TextSize = 20, TextColor3 = C.Primary, Parent = list })
+-- What a product shows and does right now: card/detail texts and the action button.
+type Offer = {
+	key: string,
+	icon: string,
+	tint: Color3,
+	name: string,
+	description: string,
+	tag: string, -- small line on the card ("Owned 3", "Level 2/5")
+	stats: { { string } }, -- detail rows { label, value }
+	button: string,
+	buttonColor: Color3,
+	action: (() -> ())?, -- nil = button disabled
+}
+
+local function pct(x: number): string
+	return `+{math.floor(x * 100 + 0.5)}%`
 end
 
-local function row(order: number, color: Color3, title: string, sub: string, btnText: string, btnColor: Color3, enabled: boolean, onClick: () -> ())
-	local r = UI.new("Frame", { LayoutOrder = order, BackgroundColor3 = C.PanelDark, Size = UDim2.new(1, -6, 0, 74), Parent = list }, { UI.corner(12) })
-	UI.new("Frame", { BackgroundColor3 = color, Position = UDim2.fromOffset(14, 17), Size = UDim2.fromOffset(40, 40), Parent = r }, { UI.corner(10), UI.stroke(Color3.new(1, 1, 1), 2, 0.7) })
-	UI.label({ Position = UDim2.fromOffset(68, 12), Size = UDim2.new(1, -230, 0, 24), Text = title, Font = F.Title, TextSize = 19, RichText = true, Parent = r })
-	UI.label({ Position = UDim2.fromOffset(68, 38), Size = UDim2.new(1, -230, 0, 28), Text = sub, TextSize = 13, TextColor3 = C.Muted, TextWrapped = true, RichText = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = r })
-	local b = UI.button({
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
-		Size = UDim2.fromOffset(140, 44),
-		BackgroundColor3 = btnColor,
-		Text = btnText,
-		TextSize = 17,
-		Parent = r,
-	}, onClick)
-	b.Active = enabled
-	b.TextWrapped = true
-	b.AutoButtonColor = false
+local function mult(x: number): string
+	return string.format("x%.2g", x)
 end
 
-local function render()
-	for _, c in list:GetChildren() do
+local function statText(stat: string, v: number): string
+	return if stat == "Luck" then pct(v) else mult(v)
+end
+
+local function offers(s: any): { Offer }
+	local out = {}
+	if tab == "Rods" then
+		for _, rod in RodConfig.List do
+			local o: Offer = {
+				key = rod.Id,
+				icon = Icons[rod.Id],
+				tint = ROD_TINT[rod.Order] or C.Stroke,
+				name = rod.Name,
+				description = if rod.Price == 0 then "The rod every angler starts with." else "Better stats on every cast.",
+				tag = "",
+				stats = {},
+				button = "",
+				buttonColor = C.Stroke,
+			}
+			for _, stat in STAT_ORDER do
+				table.insert(o.stats, { STAT_NAMES[stat], statText(stat, (rod.Stats :: any)[stat]) })
+			end
+			if s.EquippedRod == rod.Id then
+				o.tag, o.button = "Equipped", "Equipped"
+			elseif s.Rods[rod.Id] then
+				o.tag, o.button, o.buttonColor = "Owned", "Equip", C.Secondary
+				o.action = function()
+					Remotes.EquipRod:FireServer(rod.Id)
+				end
+			else
+				local afford = s.Cash >= rod.Price
+				o.tag, o.button = `💰 {UI.formatNumber(rod.Price)}`, `💰 {UI.formatNumber(rod.Price)}`
+				o.buttonColor = if afford then C.Success else C.Stroke
+				o.action = if afford
+					then function()
+						Remotes.ShopBuy:FireServer("Rod", rod.Id)
+					end
+					else nil
+			end
+			table.insert(out, o)
+		end
+	elseif tab == "Bait" then
+		for _, bait in BaitConfig.List do
+			local afford = s.Cash >= bait.Price
+			table.insert(out, {
+				key = bait.Id,
+				icon = Icons[bait.Id],
+				tint = bait.Color,
+				name = bait.Name,
+				description = bait.Description,
+				tag = `Owned {s.Baits[bait.Id] or 0}`,
+				stats = { { "Luck", pct(bait.Luck) }, { "Bite speed", mult(bait.BiteSpeed) }, { "Pack", `{bait.PackSize} baits` } },
+				button = `💰 {UI.formatNumber(bait.Price)}`,
+				buttonColor = if afford then C.Success else C.Stroke,
+				action = if afford
+					then function()
+						Remotes.ShopBuy:FireServer("Bait", bait.Id)
+					end
+					else nil,
+			})
+		end
+	else
+		local now = UpgradeConfig.apply(s.EquippedRod, s.Upgrades)
+		local bestOrder = UpgradeConfig.bestRodOrder(s.Rods)
+		for _, up in UpgradeConfig.List do
+			local level = s.Upgrades[up.Stat] or 0
+			local max = #up.Costs
+			local cur = (now :: any)[up.Stat]
+			local o: Offer = {
+				key = up.Stat,
+				icon = Icons[up.Stat],
+				tint = C.Secondary,
+				name = up.Name,
+				description = up.Description,
+				tag = `Level {level}/{max}`,
+				stats = { { "Level", `{level} / {max}` }, { STAT_NAMES[up.Stat], statText(up.Stat, cur) } },
+				button = "MAX",
+				buttonColor = C.Stroke,
+			}
+			if level < max then
+				table.insert(o.stats, { "Next level", statText(up.Stat, cur + up.PerLevel) })
+				local need = up.RequiredRodOrder[level + 1]
+				if bestOrder < need then
+					local rod = RodConfig.List[need]
+					o.button = `Needs {rod and rod.Name or "a better rod"}`
+				else
+					local cost = up.Costs[level + 1]
+					local afford = s.Cash >= cost
+					o.button, o.buttonColor = `💰 {UI.formatNumber(cost)}`, if afford then C.Success else C.Stroke
+					o.action = if afford
+						then function()
+							Remotes.ShopBuy:FireServer("Upgrade", up.Stat)
+						end
+						else nil
+				end
+			end
+			table.insert(out, o)
+		end
+	end
+	return out
+end
+
+local function iconTile(parent: Instance, o: Offer, size: number, y: number)
+	local tile = UI.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, y), Size = UDim2.fromOffset(size, size), BackgroundColor3 = o.tint, Parent = parent }, {
+		UI.corner(14),
+		UI.stroke(C.StoreEdge, 3),
+		UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 170)) }),
+	})
+	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = o.icon, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.86, 0.86), Parent = tile })
+end
+
+local render: () -> ()
+
+local function renderDetail(o: Offer?)
+	for _, c in detail:GetChildren() do
 		if c:IsA("GuiObject") then
 			c:Destroy()
 		end
+	end
+	if not o then
+		return
+	end
+	iconTile(detail, o, 130, 16)
+	UI.label({ Position = UDim2.fromOffset(12, 154), Size = UDim2.new(1, -24, 0, 32), Text = o.name, Font = F.Title, TextSize = 26, TextXAlignment = Enum.TextXAlignment.Center, TextScaled = false, Parent = detail })
+	UI.label({ Position = UDim2.fromOffset(16, 188), Size = UDim2.new(1, -32, 0, 40), Text = o.description, Font = F.Bold, TextSize = 15, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Top, Parent = detail })
+	for i, row in o.stats do
+		local r = UI.new("Frame", { Position = UDim2.fromOffset(14, 230 + (i - 1) * 34), Size = UDim2.new(1, -28, 0, 30), BackgroundColor3 = C.StoreRail, Parent = detail }, { UI.corner(10) })
+		UI.label({ Position = UDim2.fromOffset(10, 0), Size = UDim2.new(0.6, -10, 1, 0), Text = row[1], Font = F.Bold, TextSize = 15, Parent = r })
+		UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.new(0.4, 0, 1, 0), Text = row[2], Font = F.Title, TextSize = 18, TextColor3 = C.Coin, TextXAlignment = Enum.TextXAlignment.Right, Parent = r })
+	end
+	local b = UI.button({
+		Name = "Action",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -14),
+		Size = UDim2.new(1, -28, 0, 52),
+		BackgroundColor3 = o.buttonColor,
+		Text = o.button,
+		TextSize = 22,
+		TextWrapped = true,
+		Parent = detail,
+	}, function()
+		if o.action then
+			o.action()
+		end
+	end)
+	b.Active = o.action ~= nil
+end
+
+render = function()
+	for _, c in content:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	for name, b in tabButtons do
+		UI.setButtonColor(b, if name == tab then C.StoreCard else C.StoreRail)
 	end
 	local s = State.get()
 	if not s then
 		return
 	end
-	section(0, "Rods")
-	for _, rod in RodConfig.List do
-		local st = rod.Stats
-		local sub = string.format("Speed x%.2g · Luck +%d%% · Reel x%.2g · Power x%.2g", st.FishingSpeed, math.floor(st.Luck * 100 + 0.5), st.ReelStrength, st.FishingPower)
-		local color = ({ C.Danger, Color3.fromRGB(36, 104, 214), C.Coin })[rod.Order] or C.Stroke
-		if s.EquippedRod == rod.Id then
-			row(rod.Order, color, rod.Name, sub, "Equipped", C.Stroke, false, function() end)
-		elseif s.Rods[rod.Id] then
-			row(rod.Order, color, rod.Name, sub, "Equip", C.Secondary, true, function()
-				Remotes.EquipRod:FireServer(rod.Id)
-			end)
-		else
-			local afford = s.Cash >= rod.Price
-			row(rod.Order, color, rod.Name, sub, `💰 {UI.formatNumber(rod.Price)}`, if afford then C.Success else C.Stroke, afford, function()
-				Remotes.ShopBuy:FireServer("Rod", rod.Id)
-			end)
+	local grid = UI.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = content }, {
+		UI.new("UIGridLayout", { CellSize = UDim2.fromOffset(142, 196), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	local pick: Offer? = nil
+	for i, o in offers(s) do
+		local isSel = selected[tab] == o.key
+		if isSel then
+			pick = o
 		end
-	end
-	section(10, "Baits")
-	for _, bait in BaitConfig.List do
-		local have = s.Baits[bait.Id] or 0
-		local title = `{bait.Name}  <font color="#9AA4B2" size="14">owned {have}</font>`
-		local sub = string.format("%s<br/>+%d%% luck · bites x%.2g", bait.Description, math.floor(bait.Luck * 100 + 0.5), bait.BiteSpeed)
-		local afford = s.Cash >= bait.Price
-		row(10 + bait.Order, bait.Color, title, sub, `x{bait.PackSize} · 💰 {UI.formatNumber(bait.Price)}`, if afford then C.Success else C.Stroke, afford, function()
-			Remotes.ShopBuy:FireServer("Bait", bait.Id)
+		local card = UI.new("TextButton", {
+			Name = o.key,
+			LayoutOrder = i,
+			Text = "",
+			AutoButtonColor = false,
+			BackgroundColor3 = C.StoreCard,
+			Parent = grid,
+		}, {
+			UI.corner(16),
+			UI.stroke(if isSel then C.Coin else C.StoreEdge, if isSel then 4 else 3),
+			UI.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 215, 240)) }),
+		})
+		card.Activated:Connect(function()
+			selected[tab] = o.key
+			render()
 		end)
+		UI.label({ Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 0, 26), Text = o.name, Font = F.Title, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Center, Parent = card })
+		UI.new("UITextSizeConstraint", { MaxTextSize = 20, Parent = card:FindFirstChildOfClass("TextLabel") })
+		iconTile(card, o, 104, 36)
+		local tag = UI.button({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, -16, 0, 36), BackgroundColor3 = if o.action then o.buttonColor else C.StoreRail, Text = o.tag, TextSize = 17, Parent = card })
+		tag.Interactable = false -- display only: clicks fall through to the card, which selects
 	end
-	section(20, "Upgrades")
-	local now = UpgradeConfig.apply(s.EquippedRod, s.Upgrades)
-	local bestOrder = UpgradeConfig.bestRodOrder(s.Rods)
-	for _, up in UpgradeConfig.List do
-		local level = s.Upgrades[up.Stat] or 0
-		local max = #up.Costs
-		local title = `{up.Name}  <font color="#9AA4B2" size="14">Lv {level}/{max}</font>`
-		local sub = string.format("%s<br/>+%.3g per level · now %.3g", up.Description, up.PerLevel, (now :: any)[up.Stat])
-		if level >= max then
-			row(20 + up.Order, C.Secondary, title, sub, "MAX", C.Stroke, false, function() end)
-		elseif bestOrder < up.RequiredRodOrder[level + 1] then
-			local need = RodConfig.List[up.RequiredRodOrder[level + 1]]
-			row(20 + up.Order, C.Secondary, title, sub, `Needs {need and need.Name or "better rod"}`, C.Stroke, false, function() end)
-		else
-			local cost = up.Costs[level + 1]
-			local afford = s.Cash >= cost
-			row(20 + up.Order, C.Secondary, title, sub, `💰 {UI.formatNumber(cost)}`, if afford then C.Success else C.Stroke, afford, function()
-				Remotes.ShopBuy:FireServer("Upgrade", up.Stat)
-			end)
-		end
-	end
+	renderDetail(pick)
 end
 
 function ShopController.close()
-	if panel.Visible then
-		local scale = panel:FindFirstChild("Pop") :: UIScale
-		UI.tween(scale, UIConfig.Tween.Fast, { Scale = 0.01 })
-		task.delay(UIConfig.Tween.Fast, function()
-			panel.Visible = false
-		end)
-	end
+	UI.popClose(panel)
 	openPrompt = nil
 end
 
 function ShopController.open(prompt: ProximityPrompt)
 	openPrompt = prompt
 	render()
-	panel.Visible = true
-	local scale = panel:FindFirstChild("Pop") :: UIScale
-	local fit = UI.fit(panel)
-	scale.Scale = 0.6 * fit
-	UI.tween(scale, UIConfig.Tween.Normal, { Scale = fit }, Enum.EasingStyle.Back)
+	UI.popOpen(panel, 90)
 end
 
 function ShopController.Init()
 	local _, root = UI.screen("ShopUI", 8)
-	panel = UI.panel({
+	panel, content, tabButtons = UI.window({
 		Name = "Shop",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(620, 560),
-		Visible = false,
+		Title = "Fishing Shop",
+		Icon = Icons.basic_rod,
+		Size = Vector2.new(940, 540),
+		Top = 70,
 		Parent = root,
+		Tabs = {
+			{ Name = "Rods", Icon = Icons.intermediate_rod },
+			{ Name = "Bait", Icon = Icons.oil_worm },
+			{ Name = "Upgrades", Icon = Icons.FishingPower },
+		},
+		OnTab = function(name)
+			tab = name
+			render()
+		end,
+		OnClose = ShopController.close,
 	})
-	UI.new("UIScale", { Name = "Pop", Parent = panel })
-	local header = UI.new("Frame", { BackgroundColor3 = C.Primary, Size = UDim2.new(1, 0, 0, 64), Parent = panel }, { UI.corner() })
-	UI.new("Frame", { BackgroundColor3 = C.Primary, BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, -14), Size = UDim2.new(1, 0, 0, 14), Parent = header }) -- squares the header's bottom corners
-	UI.label({ Position = UDim2.fromOffset(24, 0), Size = UDim2.new(1, -100, 1, 0), Text = "Fishing Shop", Font = F.Title, TextSize = 30, TextColor3 = C.Background, Parent = header })
-	local close = UI.button({
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
-		Size = UDim2.fromOffset(44, 44),
-		Radius = 999,
-		BackgroundColor3 = C.Danger,
-		TextColor3 = C.Text,
-		Text = "X",
-		TextSize = 22,
-		Parent = header,
-	}, ShopController.close)
+	content.Size -= UDim2.fromOffset(DETAIL_W + 14, 0)
 
-	list = UI.new("ScrollingFrame", {
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Position = UDim2.fromOffset(18, 76),
-		Size = UDim2.new(1, -30, 1, -90),
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = C.Stroke,
+	-- striped awning across the top of the frame
+	local awning = UI.new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 6), Size = UDim2.new(1, -32, 0, 56), ZIndex = 2, ClipsDescendants = false, Parent = panel }, {
+		UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalFlex = Enum.UIFlexAlignment.Fill, SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	local stripes = { C.Danger, C.Coin, C.Primary }
+	for i = 1, 14 do
+		local col = stripes[(i - 1) % #stripes + 1]
+		local s = UI.new("Frame", { LayoutOrder = i, BackgroundTransparency = 1, Size = UDim2.new(0, 10, 1, 0), Parent = awning })
+		UI.new("Frame", { BackgroundColor3 = col, Size = UDim2.new(1, 0, 1, 0), ZIndex = 2, Parent = s }, { UI.corner(999), UI.stroke(C.StoreEdge, 2) })
+		UI.new("Frame", { BackgroundColor3 = col, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0.5, 0), ZIndex = 3, Parent = s })
+	end
+
+	detail = UI.new("Frame", {
+		Name = "Detail",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -16, 0, 70),
+		Size = UDim2.new(0, DETAIL_W, 1, -86),
+		BackgroundColor3 = C.StoreCard,
 		Parent = panel,
-	}, { UI.new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	}, { UI.corner(18), UI.stroke(C.StoreEdge, 3) })
 end
 
 function ShopController.Start()

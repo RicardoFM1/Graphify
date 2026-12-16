@@ -103,7 +103,7 @@ def coin():
     finish(img, "Coin")
 
 
-def rod():
+def rod(name="Rod", blank=(64, 197, 216, 255), grip=(196, 110, 58, 255)):
     img = canvas()
     d = ImageDraw.Draw(img)
 
@@ -116,8 +116,8 @@ def rod():
                 d.ellipse(sc([x - r, y - r, x + r, y + r]), fill=col)
 
     d.line(sc([424, 78, 432, 318]), fill=INK, width=10 * S)  # line
-    stick(130, 400, 424, 78, 30, (64, 197, 216, 255))  # blank
-    stick(96, 438, 196, 330, 56, (196, 110, 58, 255))  # cork grip
+    stick(130, 400, 424, 78, 30, blank)
+    stick(96, 438, 196, 330, 56, grip)
     # reel
     d.ellipse(sc([168, 300, 300, 432]), fill=(250, 196, 60, 255), outline=INK, width=W * 2 // 3)
     d.ellipse(sc([212, 344, 256, 388]), fill=(214, 140, 30, 255), outline=INK, width=W // 2)
@@ -125,7 +125,7 @@ def rod():
     # bobber: white top, red bottom
     d.ellipse(sc([386, 300, 478, 392]), fill=(222, 54, 82, 255), outline=INK, width=W // 2)
     d.chord(sc([386, 300, 478, 392]), 180, 360, fill=(255, 255, 255, 255), outline=INK, width=W // 2)
-    finish(img, "Rod")
+    finish(img, name)
 
 
 def trophy():
@@ -161,3 +161,145 @@ coin()
 rod()
 trophy()
 print("written to", OUT)
+
+# --- Fishing Shop product icons -------------------------------------------------
+import math
+
+
+def star_pts(cx, cy, ro, ri, n=5, rot=-90):
+    pts = []
+    for k in range(n * 2):
+        r = ro if k % 2 == 0 else ri
+        a = math.radians(rot + k * 180 / n)
+        pts += [(cx + r * math.cos(a)) * S, (cy + r * math.sin(a)) * S]
+    return pts
+
+
+def outlined_poly(d, pts, fill, w=None):
+    d.polygon(pts, fill=fill)
+    d.line(pts + pts[:2], fill=INK, width=w or W * 2 // 3, joint="curve")
+
+
+def gear(d, cx, cy, ro, ri, teeth, fill, hole):
+    pts = []
+    for k in range(teeth * 4):
+        a = math.radians(k * 360 / (teeth * 4))
+        r = ro if k % 4 in (1, 2) else ri
+        pts += [(cx + r * math.cos(a)) * S, (cy + r * math.sin(a)) * S]
+    outlined_poly(d, pts, fill)
+    d.ellipse(sc([cx - hole, cy - hole, cx + hole, cy + hole]), fill=(0, 0, 0, 0), outline=INK, width=W * 2 // 3)
+
+
+def bait_worm():
+    img = canvas(); d = ImageDraw.Draw(img)
+    pts = [(110, 380), (170, 300), (260, 320), (330, 230), (300, 150), (380, 110)]
+    flat = [v * S for xy in pts for v in xy]
+    d.line(flat, fill=INK, width=96 * S, joint="curve")
+    for x, y in (pts[0], pts[-1]):
+        d.ellipse(sc([x - 48, y - 48, x + 48, y + 48]), fill=INK)
+    d.line(flat, fill=(150, 96, 74, 255), width=66 * S, joint="curve")
+    for x, y in (pts[0], pts[-1]):
+        d.ellipse(sc([x - 33, y - 33, x + 33, y + 33]), fill=(150, 96, 74, 255))
+    for x, y in pts[1:-1]:
+        d.ellipse(sc([x - 22, y - 22, x + 22, y + 22]), fill=(60, 40, 40, 255))  # oily band
+    d.ellipse(sc([360, 96, 376, 112]), fill=(255, 255, 255, 255))
+    d.ellipse(sc([140, 330, 190, 350]), fill=(255, 255, 255, 140))
+    finish(img, "Bait_oil_worm")
+
+
+def bait_gear():
+    img = canvas(); d = ImageDraw.Draw(img)
+    gear(d, 256, 256, 200, 150, 10, (160, 168, 184, 255), 56)
+    d.ellipse(sc([150, 120, 230, 150]), fill=(255, 255, 255, 170))
+    finish(img, "Bait_gear_bait")
+
+
+def bait_spark():
+    img = canvas(); d = ImageDraw.Draw(img)
+    o = W * 2 // 3
+    d.rounded_rectangle(sc([206, 40, 306, 210]), 30 * S, fill=(250, 250, 250, 255), outline=INK, width=o)  # ceramic
+    for y in (80, 130, 170):
+        d.line(sc([210, y, 302, y]), fill=INK, width=8 * S)
+    d.rounded_rectangle(sc([176, 200, 336, 270]), 12 * S, fill=(150, 156, 170, 255), outline=INK, width=o)  # hex nut
+    d.rounded_rectangle(sc([212, 262, 300, 380]), 10 * S, fill=(190, 196, 206, 255), outline=INK, width=o)  # thread
+    for y in (290, 320, 350):
+        d.line(sc([214, y, 298, y + 12]), fill=INK, width=7 * S)
+    d.line(sc([256, 380, 256, 420, 300, 420]), fill=INK, width=18 * S, joint="curve")
+    outlined_poly(d, [v * S for v in (330, 380, 420, 330, 380, 420, 470, 380, 400, 480, 420, 420)], (64, 197, 216, 255))  # spark
+    d.ellipse(sc([226, 60, 250, 120]), fill=(255, 255, 255, 220))
+    finish(img, "Bait_spark_lure")
+
+
+def bait_bolt():
+    img = canvas(); d = ImageDraw.Draw(img)
+    o = W * 2 // 3
+    gold, dark = (255, 196, 50, 255), (214, 140, 30, 255)
+    hexpts = [v * S for k in range(6) for v in (256 + 150 * math.cos(math.radians(k * 60)), 130 + 70 * math.sin(math.radians(k * 60)))]
+    d.rounded_rectangle(sc([200, 150, 312, 460]), 20 * S, fill=dark, outline=INK, width=o)
+    for y in range(200, 450, 40):
+        d.line(sc([204, y, 308, y + 18]), fill=INK, width=9 * S)
+    hexlow = [v + (40 * S if i % 2 else 0) for i, v in enumerate(hexpts)]
+    outlined_poly(d, hexlow, dark)
+    outlined_poly(d, hexpts, gold)
+    d.ellipse(sc([170, 100, 250, 130]), fill=(255, 255, 255, 200))
+    outlined_poly(d, star_pts(420, 300, 50, 20, 4, -90), (255, 255, 220, 255), W // 3)
+    finish(img, "Bait_golden_bolt")
+
+
+def up_speed():  # Quick Line: stopwatch
+    img = canvas(); d = ImageDraw.Draw(img)
+    o = W * 2 // 3
+    d.rounded_rectangle(sc([222, 30, 290, 90]), 12 * S, fill=(222, 54, 82, 255), outline=INK, width=o)
+    d.ellipse(sc([76, 80, 436, 440]), fill=(64, 197, 216, 255), outline=INK, width=W)
+    d.ellipse(sc([126, 130, 386, 390]), fill=(250, 250, 250, 255), outline=INK, width=o // 2)
+    d.pieslice(sc([126, 130, 386, 390]), -90, 30, fill=(255, 214, 120, 255))
+    d.line(sc([256, 260, 256, 160]), fill=INK, width=18 * S)
+    d.line(sc([256, 260, 330, 300]), fill=INK, width=18 * S)
+    d.ellipse(sc([240, 244, 272, 276]), fill=INK)
+    d.ellipse(sc([130, 110, 210, 140]), fill=(255, 255, 255, 200))
+    finish(img, "Up_FishingSpeed")
+
+
+def up_luck():  # Lucky Hook: four-leaf clover
+    img = canvas(); d = ImageDraw.Draw(img)
+    green, dark = (85, 201, 110, 255), (40, 150, 70, 255)
+    d.line(sc([256, 260, 300, 470]), fill=INK, width=44 * S)
+    d.line(sc([256, 260, 300, 470]), fill=dark, width=22 * S)
+    for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        cx, cy = 256 + dx * 92, 240 + dy * 92
+        d.ellipse(sc([cx - 100, cy - 100, cx + 100, cy + 100]), fill=green, outline=INK, width=W * 2 // 3)
+    d.ellipse(sc([216, 200, 296, 280]), fill=green)
+    for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        cx, cy = 256 + dx * 92, 240 + dy * 92
+        d.line(sc([256, 240, cx, cy]), fill=dark, width=10 * S)
+    d.ellipse(sc([130, 110, 190, 140]), fill=(255, 255, 255, 200))
+    finish(img, "Up_Luck")
+
+
+def up_reel():  # Wide Reel
+    img = canvas(); d = ImageDraw.Draw(img)
+    d.ellipse(sc([66, 66, 446, 446]), fill=(250, 196, 60, 255), outline=INK, width=W)
+    d.ellipse(sc([136, 136, 376, 376]), fill=(64, 197, 216, 255), outline=INK, width=W * 2 // 3)
+    for r in (100, 80):
+        d.arc(sc([256 - r, 256 - r, 256 + r, 256 + r]), 0, 360, fill=(30, 120, 150, 255), width=8 * S)
+    d.ellipse(sc([226, 226, 286, 286]), fill=(214, 140, 30, 255), outline=INK, width=W // 2)
+    d.line(sc([376, 256, 470, 256]), fill=INK, width=40 * S)
+    d.ellipse(sc([440, 216, 500, 296]), fill=(222, 54, 82, 255), outline=INK, width=W // 2)
+    d.ellipse(sc([120, 100, 200, 130]), fill=(255, 255, 255, 200))
+    finish(img, "Up_ReelStrength")
+
+
+def up_power():  # Power Crank: lightning bolt
+    img = canvas(); d = ImageDraw.Draw(img)
+    pts = [v * S for v in (300, 30, 110, 290, 240, 290, 190, 482, 402, 200, 270, 200, 340, 30)]
+    outlined_poly(d, pts, (255, 214, 60, 255), W)
+    d.line(sc([290, 70, 200, 230]), fill=(255, 255, 220, 255), width=16 * S)
+    finish(img, "Up_FishingPower")
+
+
+rod("Rod_basic_rod", (222, 84, 72, 255), (196, 110, 58, 255))
+rod("Rod_intermediate_rod", (48, 120, 230, 255), (60, 60, 72, 255))
+rod("Rod_advanced_rod", (255, 196, 50, 255), (120, 70, 190, 255))
+for f in (bait_worm, bait_gear, bait_spark, bait_bolt, up_speed, up_luck, up_reel, up_power):
+    f()
+print("shop icons written")

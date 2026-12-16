@@ -129,23 +129,13 @@ local function render()
 end
 
 function StoreController.close()
-	if panel.Visible then
-		local scale = panel:FindFirstChild("Pop") :: UIScale
-		UI.tween(scale, UIConfig.Tween.Fast, { Scale = 0.01 })
-		task.delay(UIConfig.Tween.Fast, function()
-			panel.Visible = false
-		end)
-	end
+	UI.popClose(panel)
 end
 
 function StoreController.open(which: string?)
 	tab = which or tab
 	render()
-	panel.Visible = true
-	local scale = panel:FindFirstChild("Pop") :: UIScale
-	local fit = UI.fit(panel, 90) -- the title and X stick out of the frame
-	scale.Scale = 0.6 * fit
-	UI.tween(scale, UIConfig.Tween.Normal, { Scale = fit }, Enum.EasingStyle.Back)
+	UI.popOpen(panel, 90) -- the title and X stick out of the frame
 end
 
 function StoreController.Init()
@@ -169,70 +159,18 @@ function StoreController.Init()
 	UI.coin({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.78, 0.78), Parent = b })
 	UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 8), Size = UDim2.new(1, 12, 0, 18), Text = "STORE", Font = F.Title, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
 
-	panel = UI.new("Frame", {
+	panel, content, tabButtons = UI.window({
 		Name = "Store",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 20),
-		Size = UDim2.fromOffset(780, 500),
-		BackgroundColor3 = C.StoreFrame,
-		Visible = false,
+		Title = "Store",
+		Icon = UIConfig.Icons.Coin,
+		Size = Vector2.new(780, 500),
 		Parent = root,
-	}, { UI.corner(24), UI.stroke(C.StoreEdge, 5) })
-	UI.new("UIScale", { Name = "Pop", Parent = panel })
-
-	-- title breaking out of the top-left corner
-	UI.coin({ Position = UDim2.fromOffset(-22, -52), Size = UDim2.fromOffset(84, 84), ZIndex = 3, Parent = panel })
-	local title = UI.label({ Position = UDim2.fromOffset(66, -50), Size = UDim2.fromOffset(320, 76), Text = "Store", Font = F.Title, TextSize = 54, ZIndex = 3, Parent = panel })
-	local outline = title:FindFirstChild("TextOutline") :: UIStroke?
-	if outline then
-		outline.Thickness = 5
-	end
-	UI.button({
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -10, 0, 10),
-		Size = UDim2.fromOffset(64, 64),
-		BackgroundColor3 = C.Danger,
-		Text = "X",
-		TextSize = 34,
-		ZIndex = 3,
-		Parent = panel,
-	}, StoreController.close)
-
-	-- tab rail
-	local rail = UI.new("Frame", { BackgroundColor3 = C.StoreRail, Position = UDim2.fromOffset(16, 40), Size = UDim2.fromOffset(104, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = panel }, {
-		UI.corner(18),
-		UI.stroke(C.StoreEdge, 3),
-		UI.padding(8),
-		UI.new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
-	})
-	for i, spec in { { "Coins", UIConfig.Icons.Coin }, { "Passes", UIConfig.Icons.Coin } } do
-		local t = UI.button({ Name = spec[1] .. "Tab", LayoutOrder = i, Size = UDim2.fromOffset(88, 88), BackgroundColor3 = C.StoreRail, Text = "", Parent = rail }, function()
-			tab = spec[1]
+		Tabs = { { Name = "Coins", Icon = UIConfig.Icons.Coin }, { Name = "Passes", Icon = UIConfig.Icons.Coin, Badge = "2x" } },
+		OnTab = function(name)
+			tab = name
 			render()
-		end)
-		UI.new("ImageLabel", { BackgroundTransparency = 1, Image = spec[2], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(52, 52), Parent = t })
-		if spec[1] == "Passes" then
-			UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 28), Size = UDim2.fromOffset(40, 28), Text = "2x", Font = F.Title, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Right, Parent = t })
-		end
-		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(1, 0, 0, 22), Text = spec[1], Font = F.Title, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center, Parent = t })
-		tabButtons[spec[1]] = t
-	end
-
-	content = UI.new("ScrollingFrame", {
-		BackgroundColor3 = C.StoreInner,
-		BorderSizePixel = 0,
-		Position = UDim2.fromOffset(136, 40),
-		Size = UDim2.new(1, -152, 1, -56),
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 8,
-		ScrollBarImageColor3 = C.StoreEdge,
-		Parent = panel,
-	}, {
-		UI.corner(18),
-		UI.stroke(C.StoreEdge, 3),
-		UI.padding(18),
-		UI.new("UIListLayout", { Padding = UDim.new(0, 18), SortOrder = Enum.SortOrder.LayoutOrder }),
+		end,
+		OnClose = StoreController.close,
 	})
 end
 

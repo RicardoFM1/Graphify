@@ -234,6 +234,96 @@ function UI.fit(panel: GuiObject, margin: number?): number
 	return math.min(1, (root.Size.X.Offset - m) / panel.Size.X.Offset, (root.Size.Y.Offset - m) / panel.Size.Y.Offset)
 end
 
+-- Shop-style window (references/UI/Shop_Robux.jpg, Normal_shop_Rods.jpg): blue frame, big title
+-- breaking out of the top-left corner, red X, tab rail on the left and a scrolling content area.
+-- opts: Name, Title, Icon (image), Size (Vector2), Parent, Top (content y, default 40),
+-- Tabs { { Name, Icon, Badge? } }, OnTab(name), OnClose. Returns panel, content, tab buttons.
+function UI.window(opts: { [string]: any }): (Frame, ScrollingFrame, { [string]: TextButton })
+	local top = opts.Top or 40
+	local panel = UI.new("Frame", {
+		Name = opts.Name,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 20),
+		Size = UDim2.fromOffset(opts.Size.X, opts.Size.Y),
+		BackgroundColor3 = C.StoreFrame,
+		Visible = false,
+		Parent = opts.Parent,
+	}, { UI.corner(24), UI.stroke(C.StoreEdge, 5), UI.new("UIScale", { Name = "Pop" }) })
+
+	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = opts.Icon, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(-22, -52), Size = UDim2.fromOffset(84, 84), ZIndex = 4, Parent = panel })
+	local title = UI.label({ Position = UDim2.fromOffset(66, -50), Size = UDim2.fromOffset(600, 76), Text = opts.Title, Font = F.Title, TextSize = 54, ZIndex = 4, Parent = panel })
+	local outline = title:FindFirstChild("TextOutline") :: UIStroke?
+	if outline then
+		outline.Thickness = 5
+	end
+	UI.button({
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(1, -10, 0, 10),
+		Size = UDim2.fromOffset(64, 64),
+		BackgroundColor3 = C.Danger,
+		Text = "X",
+		TextSize = 34,
+		ZIndex = 4,
+		Parent = panel,
+	}, opts.OnClose)
+
+	local rail = UI.new("Frame", { BackgroundColor3 = C.StoreRail, Position = UDim2.fromOffset(16, top), Size = UDim2.fromOffset(104, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = panel }, {
+		UI.corner(18),
+		UI.stroke(C.StoreEdge, 3),
+		UI.padding(8),
+		UI.new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	local tabs: { [string]: TextButton } = {}
+	for i, spec in opts.Tabs do
+		local t = UI.button({ Name = spec.Name .. "Tab", LayoutOrder = i, Size = UDim2.fromOffset(88, 88), BackgroundColor3 = C.StoreRail, Text = "", Parent = rail }, function()
+			opts.OnTab(spec.Name)
+		end)
+		UI.new("ImageLabel", { BackgroundTransparency = 1, Image = spec.Icon, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(52, 52), Parent = t })
+		if spec.Badge then
+			UI.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 28), Size = UDim2.fromOffset(40, 28), Text = spec.Badge, Font = F.Title, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Right, Parent = t })
+		end
+		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(1, 0, 0, 22), Text = spec.Name, Font = F.Title, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center, Parent = t })
+		tabs[spec.Name] = t
+	end
+
+	local content = UI.new("ScrollingFrame", {
+		Name = "Content",
+		BackgroundColor3 = C.StoreInner,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(136, top),
+		Size = UDim2.new(1, -152, 1, -top - 16),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 8,
+		ScrollBarImageColor3 = C.StoreEdge,
+		Parent = panel,
+	}, {
+		UI.corner(18),
+		UI.stroke(C.StoreEdge, 3),
+		UI.padding(18),
+		UI.new("UIListLayout", { Padding = UDim.new(0, 18), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	return panel, content, tabs
+end
+
+-- Pop-in / pop-out for panels with a "Pop" UIScale (margin: room for parts sticking out).
+function UI.popOpen(panel: GuiObject, margin: number?)
+	panel.Visible = true
+	local scale = panel:FindFirstChild("Pop") :: UIScale
+	local fit = UI.fit(panel, margin)
+	scale.Scale = 0.6 * fit
+	UI.tween(scale, UIConfig.Tween.Normal, { Scale = fit }, Enum.EasingStyle.Back)
+end
+
+function UI.popClose(panel: GuiObject)
+	if panel.Visible then
+		UI.tween(panel:FindFirstChild("Pop") :: UIScale, UIConfig.Tween.Fast, { Scale = 0.01 })
+		task.delay(UIConfig.Tween.Fast, function()
+			panel.Visible = false
+		end)
+	end
+end
+
 function UI.formatNumber(n: number): string
 	local s = tostring(math.floor(n))
 	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()

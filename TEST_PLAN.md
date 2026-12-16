@@ -186,3 +186,14 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | ProcessReceipt concede moedas uma vez e salva | ⏳ Não testado: precisa de IDs reais de produto (Studio permite compra de teste) |
 | Passe 2x dobra pesca/batalha, não venda | ⏳ Só inspeção |
 | Preço real via GetProductInfo | ⏳ Precisa de IDs reais |
+
+## Loja de pesca redesenhada (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Prompt do balcão abre a loja; aba Rods com 3 cartões e detalhe | ✅ Studio (screenshot) |
+| Clicar num cartão seleciona e atualiza o detalhe | ✅ Studio (Advanced Rod) |
+| Preço sem saldo fica cinza e não compra | ✅ Studio (visual, 5,000 com 689) |
+| Comprar Oil Worm pelo detalhe: 689 → 674, Owned 5 | ✅ Studio |
+| Aba Upgrades mostra nível, valor atual e próximo | ✅ Studio (screenshot) |
+| Loja Robux continua abrindo após o refactor | ✅ Studio |
+| Celular / telas pequenas | ⏳ Não testado |

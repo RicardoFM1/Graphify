@@ -42,6 +42,20 @@ return table.freeze({
 		Rod = "rbxassetid://102439220634014",
 		Trophy = "rbxassetid://96568910881743",
 	}),
+	-- Fishing Shop product icons (same tool), keyed by rod/bait Id and upgrade Stat
+	ShopIcons = table.freeze({
+		basic_rod = "rbxassetid://100471367204785",
+		intermediate_rod = "rbxassetid://135893832182504",
+		advanced_rod = "rbxassetid://126106971125796",
+		oil_worm = "rbxassetid://85394865949357",
+		gear_bait = "rbxassetid://72528511515833",
+		spark_lure = "rbxassetid://77435626982045",
+		golden_bolt = "rbxassetid://135086660828536",
+		FishingSpeed = "rbxassetid://99095124323812",
+		Luck = "rbxassetid://127340127702079",
+		ReelStrength = "rbxassetid://127270935752430",
+		FishingPower = "rbxassetid://108097450293707",
+	}),
 	TextScale = 1.2, -- global multiplier on label/button TextSize
 	Radius = 14,
 	StrokeThickness = 2,

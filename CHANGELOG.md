@@ -1,5 +1,11 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Loja de pesca redesenhada
+- `ShopController` reescrito no estilo de `references/UI/Normal_shop_Rods.jpg`: moldura azul com toldo listrado, título grande, abas Rods / Bait / Upgrades, grade de cartões com ícone e etiqueta (preço, "Owned 3", "Level 1/5") e painel de detalhe com descrição, atributos em linhas e botão de compra.
+- 11 ícones novos (3 varas, 4 iscas, 4 melhorias) desenhados em `tools/draw_ui_icons.py`, enviados como imagens e listados em `UIConfig.ShopIcons`.
+- Textos sem "·" e sem linhas pequenas amontoadas (Melhorias.txt).
+- `UI.window`, `UI.popOpen`, `UI.popClose`: moldura de loja compartilhada; `StoreController` passou a usá-la.
+
 ## 2026-12-15 — Loja de Robux
 - `StoreConfig`: 4 pacotes de moedas (developer products) e o passe "2x Coins" (game pass). Id 0 = ainda não criado no Creator Dashboard → botão "SOON", nada é vendido.
 - `StoreService` (servidor): `ProcessReceipt` concede moedas, grava o `PurchaseId` em `Profile.Receipts` (sem duplicar em retentativas) e só responde `PurchaseGranted` depois de salvar. Passes viram o atributo `Pass_<Key>` (checado com `UserOwnsGamePassAsync` ao entrar e em `PromptGamePassPurchaseFinished`).
