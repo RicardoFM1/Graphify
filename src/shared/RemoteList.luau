@@ -16,6 +16,7 @@ return table.freeze({
 		"SellVehicle", -- (uid: string)
 		"BattleFire", -- ()
 		"BattleLeave", -- ()
+		"Travel", -- (key: string, WaypointConfig.Travel)
 		-- server -> client
 		"FishingState", -- ({ State: string, ... })
 		"ProfileChanged", -- (snapshot)

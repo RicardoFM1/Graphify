@@ -329,3 +329,35 @@ def chevrons():
 
 arrow_down()
 chevrons()
+
+
+# --- Quick-travel buttons ---------------------------------------------------------
+def garage():
+    img = canvas(); d = ImageDraw.Draw(img)
+    o = W * 2 // 3
+    outlined_poly(d, [v * S for v in (40, 230, 256, 60, 472, 230, 472, 260, 40, 260)], (222, 54, 82, 255), W)  # roof
+    d.rectangle(sc([80, 250, 432, 460]), fill=(230, 230, 236, 255), outline=INK, width=W)
+    d.rectangle(sc([140, 300, 372, 460]), fill=(150, 156, 170, 255), outline=INK, width=o)  # door
+    for y in (340, 380, 420):
+        d.line(sc([146, y, 366, y]), fill=INK, width=9 * S)
+    d.ellipse(sc([150, 120, 230, 150]), fill=(255, 255, 255, 170))
+    finish(img, "Travel_garage")
+
+
+def battle():
+    img = canvas(); d = ImageDraw.Draw(img)
+    for flip in (False, True):
+        def X(x):
+            return 512 - x if flip else x
+        blade = [v * S for v in (X(90), 60, X(140), 40, X(380), 300, X(330), 340)]
+        outlined_poly(d, [blade[i] for i in range(len(blade))], (220, 226, 236, 255), W * 2 // 3)
+        guard = [v * S for v in (X(300), 360, X(390), 270, X(420), 300, X(330), 390)]
+        outlined_poly(d, guard, (250, 196, 60, 255), W * 2 // 3)
+        d.line(sc([X(375), 345, X(450), 420]), fill=INK, width=50 * S)
+        d.line(sc([X(375), 345, X(450), 420]), fill=(150, 90, 50, 255), width=30 * S)
+        d.ellipse(sc([X(440) - 26, 410 - 26, X(440) + 26, 410 + 26]), fill=(250, 196, 60, 255), outline=INK, width=W // 2)
+    finish(img, "Travel_battle")
+
+
+garage()
+battle()

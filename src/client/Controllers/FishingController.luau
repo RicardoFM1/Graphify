@@ -147,7 +147,6 @@ end
 -- the hand's RightGrip weld: changing Tool.Grip on the client does not move an equipped tool.
 -- A rotation about the weld's X axis in C1 pitches the tip; positive = down (checked in Studio).
 -- shortcut: set locally, so only the fisher sees it; replicate if other players should.
-local baseC1: { [Weld]: CFrame } = setmetatable({}, { __mode = "k" }) :: any
 local rodPitch = 0
 
 local function updateRod(dt: number, now: number)
@@ -173,11 +172,9 @@ local function updateRod(dt: number, now: number)
 	end
 	rodPitch += (target - rodPitch) * math.min(1, dt * 14)
 	local deg = rodPitch + math.sin(now * 38) * shake
-	local base = baseC1[grip]
-	if not base then
-		base = grip.C1
-		baseC1[grip] = base
-	end
+	-- the weld's resting C1 is the tool's Grip; read it every frame instead of caching the weld's
+	-- first C1, which can predate the server's Grip and would leave the rod stuck at a wrong angle
+	local base = (rodTool :: Tool).Grip
 	if math.abs(deg) < 0.05 and shake == 0 then
 		if grip.C1 ~= base then
 			grip.C1 = base

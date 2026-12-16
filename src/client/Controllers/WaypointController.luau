@@ -12,6 +12,8 @@ local WaypointConfig = require(ReplicatedStorage.Shared.Config.WaypointConfig)
 local UI = require(script.Parent.Parent.UI)
 local State = require(script.Parent.Parent.State)
 
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
 local C, F = UI.Colors, UI.Fonts
 local player = Players.LocalPlayer
 local BOB = TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
@@ -159,6 +161,24 @@ function WaypointController.Init()
 	if outline then
 		outline.Thickness = 6
 	end
+	-- quick-travel column on the right edge; the server validates and moves the player
+	local travel = UI.new("Frame", {
+		Name = "Travel",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -20, 0.5, 0),
+		Size = UDim2.fromOffset(76, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = root,
+	}, { UI.new("UIListLayout", { Padding = UDim.new(0, 22), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	for i, d in WaypointConfig.Travel do
+		local b = UI.button({ Name = d.Key .. "Travel", LayoutOrder = i, Size = UDim2.fromOffset(76, 76), BackgroundColor3 = C.Secondary, Text = "", Parent = travel }, function()
+			Remotes.Travel:FireServer(d.Key)
+		end)
+		UI.new("ImageLabel", { BackgroundTransparency = 1, Image = d.Icon, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.8, 0.8), Parent = b })
+		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 8), Size = UDim2.new(1, 12, 0, 18), Text = d.Label:upper(), Font = F.Title, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
+	end
+
 	local bob = UI.new("UIScale", { Parent = banner })
 	TweenService:Create(bob, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.06 }):Play()
 end

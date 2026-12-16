@@ -94,7 +94,8 @@ local function spawnShopkeeper(at: BasePart): BasePart?
 	local center = (shop :: Model):GetBoundingBox().Position
 	local away = Vector3.new(at.Position.X - center.X, 0, at.Position.Z - center.Z)
 	away = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
-	local spot = at.Position + away * 4
+	-- behind the counter: its collider is 3.8 deep, centred 4 studs past the prompt part
+	local spot = at.Position + away * 8.5
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { at }
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -106,7 +107,7 @@ local function spawnShopkeeper(at: BasePart): BasePart?
 	local desc = Instance.new("HumanoidDescription")
 	desc.HeadColor = Color3.fromRGB(234, 184, 146)
 	desc.LeftArmColor, desc.RightArmColor = desc.HeadColor, desc.HeadColor
-	desc.TorsoColor = Color3.fromHex("#F2A541") -- shop orange
+	desc.TorsoColor = Color3.fromHex("#2E86F5") -- store blue: stands out against the orange walls
 	desc.LeftLegColor, desc.RightLegColor = Color3.fromHex("#2B3A55"), Color3.fromHex("#2B3A55")
 	local npc = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
 	npc.Name = "Shopkeeper"
@@ -116,7 +117,13 @@ local function spawnShopkeeper(at: BasePart): BasePart?
 	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	local root = npc:FindFirstChild("HumanoidRootPart") :: BasePart
 	root.Anchored = true
-	local pos = Vector3.new(spot.X, hit.Position.Y + hum.HipHeight + root.Size.Y / 2, spot.Z)
+	local y = hit.Position.Y + hum.HipHeight + root.Size.Y / 2
+	-- the counter is chest-high: stand him on an (invisible) step so its top meets his waist
+	local counterTop = workspace:Raycast(at.Position + away * 4 + Vector3.new(0, 8, 0), Vector3.new(0, -12, 0), params)
+	if counterTop then
+		y = math.max(y, counterTop.Position.Y + 0.4)
+	end
+	local pos = Vector3.new(spot.X, y, spot.Z)
 	npc:PivotTo(CFrame.lookAt(pos, pos - away))
 	npc.Parent = workspace:FindFirstChild("Runtime") or workspace
 	local idle = Instance.new("Animation")
@@ -145,7 +152,7 @@ function ShopService.Start()
 	prompt.Name = "ShopPrompt"
 	prompt.ActionText = "Shop"
 	prompt.ObjectText = "Rod Seller"
-	prompt.MaxActivationDistance = 12
+	prompt.MaxActivationDistance = 15 -- the seller stands behind the counter, a few studs back
 	prompt.RequiresLineOfSight = false
 	prompt:SetAttribute("Action", "OpenShop")
 	prompt.Parent = spawnShopkeeper(counter) or counter
