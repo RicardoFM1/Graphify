@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
+local StoreConfig = require(ReplicatedStorage.Shared.Config.StoreConfig)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 
 local EconomyService = {}
@@ -19,8 +20,12 @@ function EconomyService.getCash(player: Player): number
 end
 
 -- Adds a reward. Returns the amount actually added (0 if no profile).
+-- Catch and battle rewards are multiplied by the 2x Coins game pass (attribute set by StoreService).
 function EconomyService.reward(player: Player, amount: number, reason: string): number
 	assert(validAmount(amount), `bad reward amount {amount} ({reason})`)
+	if (reason == "catch" or reason == "battle") and player:GetAttribute("Pass_DoubleCoins") then
+		amount *= StoreConfig.Passes.DoubleCoins.Multiplier
+	end
 	local profile = PlayerDataService.get(player)
 	if not profile then
 		return 0

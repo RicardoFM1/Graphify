@@ -177,3 +177,12 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | Captura rara real ponta a ponta | Pendente (depende do sorteio) |
 | Pose/vara vistas por outro jogador | Não replica (decisão) |
 
+## Loja de Robux (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Botão STORE abre a janela; aba Coins mostra 4 pacotes com "SOON" | ✅ Studio (screenshot) |
+| Aba Passes mostra "2x Coins" com "SOON" | ✅ Studio (screenshot) |
+| Output sem erros novos ao iniciar (StoreService started) | ✅ Studio |
+| ProcessReceipt concede moedas uma vez e salva | ⏳ Não testado: precisa de IDs reais de produto (Studio permite compra de teste) |
+| Passe 2x dobra pesca/batalha, não venda | ⏳ Só inspeção |
+| Preço real via GetProductInfo | ⏳ Precisa de IDs reais |

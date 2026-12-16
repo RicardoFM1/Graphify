@@ -42,6 +42,7 @@ export type ProfileData = {
 	UnlockedRegions: { [string]: boolean },
 	Discoveries: { [string]: { FirstCaught: number, Count: number } }, -- VehicleId -> bestiary entry
 	Stats: { TotalCatches: number, TotalCashEarned: number, BattlesWon: number },
+	Receipts: { [string]: number }, -- Robux PurchaseId -> os.time() granted (StoreService)
 }
 
 export type Profile = {
@@ -65,6 +66,7 @@ local function defaults(): ProfileData
 		UnlockedRegions = { [RegionConfig.StartingRegion] = true },
 		Discoveries = {},
 		Stats = { TotalCatches = 0, TotalCashEarned = 0, BattlesWon = 0 },
+		Receipts = {},
 	}
 end
 

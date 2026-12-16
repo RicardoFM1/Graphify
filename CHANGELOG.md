@@ -1,5 +1,12 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Loja de Robux
+- `StoreConfig`: 4 pacotes de moedas (developer products) e o passe "2x Coins" (game pass). Id 0 = ainda não criado no Creator Dashboard → botão "SOON", nada é vendido.
+- `StoreService` (servidor): `ProcessReceipt` concede moedas, grava o `PurchaseId` em `Profile.Receipts` (sem duplicar em retentativas) e só responde `PurchaseGranted` depois de salvar. Passes viram o atributo `Pass_<Key>` (checado com `UserOwnsGamePassAsync` ao entrar e em `PromptGamePassPurchaseFinished`).
+- `EconomyService.reward`: o passe 2x dobra recompensas de pesca e batalha (não de venda nem de Robux).
+- `StoreController` (cliente): janela azul no estilo de `references/UI/Shop_Robux.jpg` (título grande fora da moldura, X vermelho, abas à esquerda Coins/Passes, grade de cartões, botão verde com preço). Botão STORE no HUD, abaixo de TOP.
+- Sem itens aleatórios pagos (regulados pela PolicyService).
+
 ## 2026-12-15 — Chão da ilha e código do place
 - **Chão sumindo**: as 11 malhas da ilha (~600 studs cada) usavam `RenderFidelity = Automatic`, que reduz o detalhe pela distância ao centro da malha; agora `Precise`. O modelo `Map/Terrain/Island` ficou `ModelStreamingMode = Persistent` (StreamingEnabled não o descarrega).
 - **UI e vara sumiram**: os contêineres de código (Shared/Server/Client) tinham sido removidos do place (provável Ctrl+Z que desfez a carga feita por `tools/load_in_studio.luau`). Recarregados e place salvo (versão 67).

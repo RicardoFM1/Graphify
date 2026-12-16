@@ -21,6 +21,12 @@ return table.freeze({
 		Danger = hex("#E65C58"),
 		Special = hex("#A77BEB"),
 		Coin = hex("#F5B83D"),
+		-- Robux store window (references/UI/Shop_Robux.jpg)
+		StoreFrame = hex("#2E86F5"),
+		StoreRail = hex("#1F63CF"),
+		StoreInner = hex("#7CC4FF"),
+		StoreCard = hex("#3C95FF"),
+		StoreEdge = hex("#0E2F6B"),
 	}),
 	-- FontFace values (UI.new maps `Font = <Font>` to FontFace); built-in Roblox font families
 	Fonts = table.freeze({
