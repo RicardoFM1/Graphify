@@ -146,3 +146,34 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | Cutscene Legendary/Mythical (estado Success visual enviado pelo servidor de teste, sem alterar perfil): faixas, título, feixe, ícone, HUD escondido; câmera/HUD restaurados; cartão aparece | **[Studio]** OK |
 | Cutscene em captura real rara | Pendente (depende do sorteio) |
 | Animações vistas por outro jogador | Pendente (multiplayer) |
+
+## Barra de força e vara inclinando (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Segurar clique: barra aparece e enche; ponta da vara sobe/recua com a força (medida em espaço do personagem) | **[Studio]** OK |
+| Soltar após ~1 s: lança a 17,3 studs; clique rápido: 8,6 studs | **[Studio]** OK |
+| Olhando para o comprimento da doca: "Face the oil to cast!" | **[Studio]** OK |
+| Fisgada: ponta treme; recolhimento: ponta abaixa e treme | **[Studio]** OK (medido; vídeo indisponível) |
+| `FishingCast("abc")` e `FishingCast(NaN)` rejeitados; `FishingCast(99)` limitado a 20 studs | **[Studio]** OK |
+| Captura completa até Success/cutscene com o código novo | Pendente (código de sucesso não mudou) |
+| Barra visível na tela (o screen_capture não mostrou o BillboardGui) | Pendente — conferir a olho |
+| Toque no celular (Activated/Deactivated) e R2 | Pendente |
+| Inclinação vista por outro jogador | Não replica (decisão) |
+
+## Lançamento estilo Fisch, lago inteiro, silhueta, pose rara (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Lançar da margem do lago, longe das docas (−70, 10, −77) | **[Studio]** OK (10,2 studs) |
+| Carregando: mão sobe e ponta da vara vai para trás da cabeça | **[Studio]** OK (medido) |
+| Boia fica na ponta da vara (≤2,6 studs) durante o chicote e só depois voa | **[Studio]** OK (medido) |
+| Boia não aparece na origem no 1º frame | Corrigido; não remedido |
+| Reeling traz o ícone; silhueta preta criada sobre a boia | **[Studio]** OK |
+| Sucesso: ícone fica colorido e chega sobre a cabeça em 0,55 s, some (Uncommon) | **[Studio]** OK (medido) |
+| Minigame sem "HOOKED!"/frase; textos com stroke preto | **[Studio]** OK (screenshot) |
+| Pose rara (payload visual Epic/Legendary/Mythical): braços para cima, jogador não se move, câmera ≥12 studs da cabeça, volta ao normal | **[Studio]** OK |
+| Ícone e barra de força visíveis na tela (BillboardGui não aparece no screenshot do Studio) | Pendente — conferir a olho |
+| Lançar do fim de uma doca | Pendente |
+| Andar >8 studs cancela a linha | Pendente |
+| Captura rara real ponta a ponta | Pendente (depende do sorteio) |
+| Pose/vara vistas por outro jogador | Não replica (decisão) |
+

@@ -5,7 +5,7 @@
 return table.freeze({
 	Events = table.freeze({
 		-- client -> server
-		"FishingCast", -- ()
+		"FishingCast", -- (power: number 0..1)
 		"FishingHook", -- ()
 		"FishingReelResult", -- (success: boolean)
 		"FishingCancel", -- ()

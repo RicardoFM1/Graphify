@@ -3,8 +3,15 @@
 -- (the client only for visuals and the minigame feel; the server re-checks everything).
 
 return table.freeze({
-	SpotRadius = 14, -- studs from a FishingSpot anchor where fishing is allowed
-	CastDistances = table.freeze({ 14, 10, 18, 7 }), -- tried in order in front of the player until one lands on water
+	-- Fishing works anywhere the cast lands on lake water; the FishingSpot anchors only name the
+	-- area in the HUD (within SpotRadius).
+	SpotRadius = 14,
+	LeaveRadius = 8, -- walking this far from where you cast cancels the line
+	-- Hold to charge, release to cast: power 0..1 maps to CastMinDist..CastMaxDist in front of the player.
+	CastMinDist = 7,
+	CastMaxDist = 20,
+	ChargeCycle = 1.1, -- seconds for the power meter to fill; it then bounces back down
+	CastDistances = table.freeze({ 14, 10, 18, 7 }), -- fallbacks when the charged distance misses the water
 	CastTime = 0.9, -- line in the air
 
 	BiteWaitMin = 5, -- base wait before a bite, divided by FishingSpeed * bait BiteSpeed
@@ -29,13 +36,11 @@ return table.freeze({
 	ReelDrain = table.freeze({ Common = 0.8, Uncommon = 0.9, Rare = 1.0, Epic = 1.15, Legendary = 1.3, Mythical = 1.45 }),
 
 	-- Character animations (R15, generated with Studio's generate_animation and published).
+	-- The cast and the rare-catch pose are procedural (FishingController / CatchCutsceneController).
 	-- Length = seconds each is squeezed into when played (nil = natural speed, looped).
 	Anims = table.freeze({
-		Cast = table.freeze({ Id = "rbxassetid://100672377723909", Length = 0.9 }),
-		Wait = table.freeze({ Id = "rbxassetid://102502521749939" }),
 		Hook = table.freeze({ Id = "rbxassetid://92595338467782", Length = 0.5 }),
 		Reel = table.freeze({ Id = "rbxassetid://70435837941907" }),
-		Celebrate = table.freeze({ Id = "rbxassetid://131890284826398", Length = 2.2 }),
 	}),
 	CutsceneMinOrder = 3, -- rarity Order from which a catch plays the cutscene (3 = Rare)
 

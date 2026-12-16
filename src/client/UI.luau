@@ -66,12 +66,12 @@ function UI.panel(props: { [string]: any }, children: { Instance }?): Frame
 	return f
 end
 
--- Dark outline behind light text so it reads over the world and bright panels.
--- Dark text (on light badges) gets none. Named so panel/button border lookups never see it.
-local function outlineText(t: TextLabel | TextButton, color: Color3, thickness: number)
+-- Black outline behind light and coloured text (cartoon style, references/UI). Dark text (on
+-- light badges) gets none. Named so panel/button border lookups never see it.
+local function outlineText(t: TextLabel | TextButton, thickness: number)
 	local _, _, v = t.TextColor3:ToHSV()
-	if v > 0.6 then
-		UI.new("UIStroke", { Name = "TextOutline", ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, Color = color, Thickness = thickness, Parent = t })
+	if v > 0.35 then
+		UI.new("UIStroke", { Name = "TextOutline", ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, Color = C.Outline, Thickness = thickness, LineJoinMode = Enum.LineJoinMode.Round, Parent = t })
 	end
 end
 
@@ -82,7 +82,7 @@ function UI.label(props: { [string]: any }): TextLabel
 	props.TextSize = (props.TextSize or 16) * UIConfig.TextScale
 	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
 	local l = UI.new("TextLabel", props)
-	outlineText(l, C.Outline, if props.Font == F.Title then 2 else 1.5)
+	outlineText(l, if props.Font == F.Title then 3 else 2)
 	return l
 end
 
@@ -116,15 +116,13 @@ function UI.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 			Parent = b,
 		}, { UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
 		UI.coin({ LayoutOrder = 2, Size = UDim2.fromOffset(props.TextSize * 1.1, props.TextSize * 1.1), Parent = row })
-		local h0, s0, v0 = fill:ToHSV()
 		for order, text in { [1] = before, [3] = after } do
 			if text ~= "" then
 				local l = UI.label({ LayoutOrder = order, Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X, Text = text, Font = props.Font, TextColor3 = props.TextColor3, Parent = row })
 				l.TextSize = props.TextSize -- already scaled above
 				local o = l:FindFirstChild("TextOutline") :: UIStroke?
 				if o then
-					o.Color = Color3.fromHSV(h0, s0, v0 * 0.3)
-					o.Thickness = 2.5
+					o.Thickness = 3
 				end
 			end
 		end
@@ -140,7 +138,7 @@ function UI.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	local border = UI.stroke(Color3.fromHSV(h0, s0, v0 * 0.6), 3)
 	border.Name = "Border"
 	border.Parent = b
-	outlineText(b, Color3.fromHSV(h0, s0, v0 * 0.3), 2.5)
+	outlineText(b, 3)
 	local scale = UI.new("UIScale", { Parent = b })
 	b:SetAttribute("Fill", fill)
 	local function shade(k: number)
@@ -188,10 +186,6 @@ function UI.setButtonColor(b: TextButton, color: Color3)
 	b.BackgroundColor3 = color
 	local h, s, v = color:ToHSV()
 	;(b:FindFirstChild("Border") :: UIStroke).Color = Color3.fromHSV(h, s, v * 0.6)
-	local outline = b:FindFirstChild("TextOutline") :: UIStroke?
-	if outline then
-		outline.Color = Color3.fromHSV(h, s, v * 0.3)
-	end
 end
 
 -- ScreenGui whose content is authored at UIConfig.DesignSize and scaled to the viewport.

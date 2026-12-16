@@ -16,7 +16,6 @@ local FishingConfig = require(Config.FishingConfig)
 local RodConfig = require(Config.RodConfig)
 local UpgradeConfig = require(Config.UpgradeConfig)
 local BaitConfig = require(Config.BaitConfig)
-local RarityConfig = require(Config.RarityConfig)
 local RegionConfig = require(Config.RegionConfig)
 local VehicleCatalog = require(script.Parent.Parent.Config.VehicleCatalog)
 local Systems = script.Parent.Parent.Systems
@@ -29,7 +28,7 @@ local InventoryService = require(script.Parent.InventoryService)
 type Session = {
 	state: string,
 	token: number,
-	spot: BasePart?,
+	castAt: Vector3, -- where the player stood when casting; walking away cancels
 	bait: string, -- bait used for this cast ("" = none)
 	biteAt: number,
 	reelStart: number,
@@ -79,21 +78,9 @@ local function rootOf(player: Player): BasePart?
 	return (char :: Model):FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
-local function nearestSpot(pos: Vector3): BasePart?
-	local best, bestD = nil, FishingConfig.SpotRadius
-	for _, spot in CollectionService:GetTagged(SPOT_TAG) do
-		if spot:IsA("BasePart") then
-			local d = (Vector3.new(pos.X, spot.Position.Y, pos.Z) - spot.Position).Magnitude
-			if d <= bestD then
-				best, bestD = spot, d
-			end
-		end
-	end
-	return best
-end
-
--- First point in front of the player that lands on lake water, or nil.
-local function castPoint(player: Player, root: BasePart): Vector3?
+-- Point in front of the player at the charged distance, else the first fallback distance that
+-- lands on lake water, or nil. power is already clamped to 0..1.
+local function castPoint(player: Player, root: BasePart, power: number): Vector3?
 	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	if look.Magnitude < 0.1 then
 		return nil
@@ -103,7 +90,9 @@ local function castPoint(player: Player, root: BasePart): Vector3?
 	params.IgnoreWater = false
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { player.Character :: Model }
-	for _, dist in FishingConfig.CastDistances do
+	local charged = FishingConfig.CastMinDist + (FishingConfig.CastMaxDist - FishingConfig.CastMinDist) * power
+	for i = 0, #FishingConfig.CastDistances do
+		local dist = if i == 0 then charged else FishingConfig.CastDistances[i]
 		local p = root.Position + look * dist
 		local hit = workspace:Raycast(Vector3.new(p.X, root.Position.Y + 20, p.Z), Vector3.new(0, -80, 0), params)
 		if hit and hit.Material == Enum.Material.Water then
@@ -116,7 +105,7 @@ end
 local function session(player: Player): Session
 	local s = sessions[player]
 	if not s then
-		s = { state = "Idle", token = 0, spot = nil, bait = "", biteAt = 0, reelStart = 0, minReel = 0, vehicleId = nil, odds = 0 }
+		s = { state = "Idle", token = 0, castAt = Vector3.zero, bait = "", biteAt = 0, reelStart = 0, minReel = 0, vehicleId = nil, odds = 0 }
 		sessions[player] = s
 	end
 	return s
@@ -195,7 +184,8 @@ end
 
 -- Remote handlers -----------------------------------------------------------
 
-local function onCast(player: Player)
+local function onCast(player: Player, power: number)
+	power = math.clamp(power, 0, 1) -- only the distance; it never affects the catch
 	local s = session(player)
 	local profile = PlayerDataService.get(player)
 	if s.state ~= "Idle" or not profile then
@@ -205,11 +195,8 @@ local function onCast(player: Player)
 	if not root or not equippedRod(player) then
 		return notify(player, "Equip your rod first!", "Error")
 	end
-	local spot = nearestSpot(root.Position)
-	if not spot then
-		return notify(player, "Walk to a fishing spot on the docks.", "Error")
-	end
-	local bobber = castPoint(player, root)
+	-- anywhere around the lake: the cast is valid when the line lands on the oil (lake water)
+	local bobber = castPoint(player, root, power)
 	if not bobber then
 		return notify(player, "Face the oil to cast!", "Error")
 	end
@@ -229,8 +216,8 @@ local function onCast(player: Player)
 	end
 	PlayerDataService.push(player)
 
-	s.spot, s.bait = spot, bait
-	setState(player, s, "Casting", { Bobber = bobber, Spot = spot.Name })
+	s.castAt, s.bait = root.Position, bait
+	setState(player, s, "Casting", { Bobber = bobber })
 	after(s, FishingConfig.CastTime, function()
 		local baitDef = BaitConfig.ById[s.bait]
 		local speed = rodStats(player).FishingSpeed * (if baitDef then baitDef.BiteSpeed else 1)
@@ -270,7 +257,7 @@ local function onHook(player: Player)
 		FillRate = fill,
 		DrainRate = FishingConfig.ReelDrainRate * FishingConfig.ReelDrain[vehicle.Rarity],
 		Start = FishingConfig.ReelStart,
-		Heavy = RarityConfig.ById[vehicle.Rarity].Order >= 4, -- flavour text only; the rarity stays secret
+		Icon = vehicle.Icon, -- drawn as a black silhouette over the bobber; name and rarity stay secret
 	})
 	after(s, FishingConfig.ReelMaxTime, function()
 		fail(player, s, "The line went slack.")
@@ -352,7 +339,7 @@ FishingService.giveRod = giveRod
 -- Lifecycle ------------------------------------------------------------------
 
 function FishingService.Init()
-	Remotes.onEvent("FishingCast", { args = {}, rate = 2, burst = 3 }, onCast)
+	Remotes.onEvent("FishingCast", { args = { "number" }, rate = 2, burst = 3 }, onCast)
 	Remotes.onEvent("FishingHook", { args = {}, rate = 5, burst = 5 }, onHook)
 	Remotes.onEvent("FishingReelResult", { args = { "boolean" }, rate = 2, burst = 3 }, onReelResult)
 	Remotes.onEvent("FishingCancel", { args = {}, rate = 2, burst = 3 }, function(player)
@@ -400,7 +387,7 @@ function FishingService.Start()
 		end
 	end)
 
-	-- Cancel fishing on death, unequipping or walking off the spot (checked twice a second).
+	-- Cancel fishing on death, unequipping or walking away from the cast (checked twice a second).
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
@@ -411,8 +398,8 @@ function FishingService.Start()
 						cancel(player, s, "You were knocked out.")
 					elseif not equippedRod(player) then
 						cancel(player, s, "Rod put away.")
-					elseif not s.spot or nearestSpot(root.Position) ~= s.spot then
-						cancel(player, s, "You left the fishing spot.")
+					elseif (root.Position - s.castAt).Magnitude > FishingConfig.LeaveRadius then
+						cancel(player, s, "You walked away from the line.")
 					end
 				end
 			end

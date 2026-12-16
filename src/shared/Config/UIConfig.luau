@@ -15,7 +15,7 @@ return table.freeze({
 		Secondary = hex("#40C5D8"),
 		Text = hex("#F4F6F8"),
 		Muted = hex("#BAC3CF"), -- secondary text; kept bright enough for small sizes on dark panels
-		Outline = hex("#0B0F14"), -- text outline behind light text
+		Outline = hex("#000000"), -- black text stroke (references/UI/Text_with_stroke_reference.jpg)
 		ButtonText = hex("#FFFFFF"),
 		Success = hex("#55C98B"),
 		Danger = hex("#E65C58"),

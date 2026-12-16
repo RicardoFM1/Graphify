@@ -1,5 +1,23 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Chão da ilha e código do place
+- **Chão sumindo**: as 11 malhas da ilha (~600 studs cada) usavam `RenderFidelity = Automatic`, que reduz o detalhe pela distância ao centro da malha; agora `Precise`. O modelo `Map/Terrain/Island` ficou `ModelStreamingMode = Persistent` (StreamingEnabled não o descarrega).
+- **UI e vara sumiram**: os contêineres de código (Shared/Server/Client) tinham sido removidos do place (provável Ctrl+Z que desfez a carga feita por `tools/load_in_studio.luau`). Recarregados e place salvo (versão 67).
+- Modelo das manchas de óleo (renomeado para vazio) removido de `Map/Water`.
+
+## 2026-12-15 — Lançamento estilo Fisch, pesca em volta do lago, silhueta e pose de captura rara, texto com stroke preto
+- **Lançamento**: segurar ergue o braço e a vara para trás do ombro (e inclina o tronco para trás) conforme a força; soltar chicoteia para frente em 0,22 s e só então a boia sai da ponta da vara. Pose procedural (`Motor6D.Transform` no `Stepped`, por cima do Animator), só local. Animações Cast/Wait/Celebrate removidas de `FishingConfig.Anims` (ficam Hook e Reel).
+- **Pescar em qualquer lugar do lago**: o servidor aceita o lançamento se a linha cair na água do lago (sem exigir ponto de pesca); andar mais de `LeaveRadius` (8 studs) de onde lançou cancela. Cliente mostra a dica só olhando para o óleo. As âncoras FishingSpot só nomeiam a área no HUD.
+- **Silhueta**: o payload `Reeling` traz o `Icon` do veículo sorteado; ícone preto sobre a boia durante o recolhimento. Na captura o ícone ganha cor e voa até cima da cabeça do jogador.
+- **Captura rara** (Rare+): jogador parado de braços para cima (controles pausados), ícone sobre a cabeça, câmera gira até a frente (sem atravessar o personagem), título da raridade + nome do veículo, feixe atrás do jogador, onda e faíscas.
+- **UI**: todo texto claro ou colorido com stroke preto (2 px, títulos e botões 3 px); minigame sem "HOOKED!" e sem a frase de fisgada.
+- **Mapa**: `Map.Water.OilSlicks` removido (pedido do dono); malha da ilha intacta.
+
+## 2026-12-15 — Lançamento com barra de força, vara que inclina e treme
+- **Segurar e soltar para lançar**: com a vara na mão num ponto de pesca, segurar clique/toque/R2 mostra uma barra vertical ao lado do personagem (BillboardGui `CastMeter`) que enche em `FishingConfig.ChargeCycle` (1,1 s) e volta (vai e volta). Soltar envia `FishingCast(power)`; o servidor limita a 0..1 e usa `CastMinDist + (CastMaxDist − CastMinDist) × power` (7–20 studs), caindo para `CastDistances` se o ponto não for água. A força só muda a distância, nunca a captura. Dica: "Hold and release to cast". Arco da boia proporcional à distância.
+- **Vara "curvando"**: as malhas são rígidas, então a vara inteira gira na mão pelo `C1` da solda `RightGrip` (girar `Tool.Grip` no cliente não move a ferramenta equipada): para trás conforme a força carrega, para baixo e tremendo na fisgada, mais funda e trêmula quando o peixe sai da zona no recolhimento. Só local (outros jogadores não veem).
+- **Mapa**: `Workspace.Map.Water.OilSlicks` apagado sem querer foi restaurado com Desfazer no Studio.
+
 ## 2026-12-15 — Correção da pesca, leaderboard em tela, vara guardável, animações e cutscene
 - **Correção (pesca não lançava)**: `FishingController` só ligava `Tool.Activated` no `ChildAdded`; quando o servidor equipava a vara antes do script iniciar, o clique nunca lançava (o antigo botão CAST mascarava isso). Agora liga em `check()`.
 - **Leaderboard em tela**: a placa 3D não recebe mais texto. Remote `GetLeaderboard` (top 10 da sessão por capturas) + `LeaderboardController`: botão de troféu (novo ícone, asset 96568910881743) abaixo do Bestiário abre o painel "Top Catches" com medalhas e "(you)". Escondido na batalha.

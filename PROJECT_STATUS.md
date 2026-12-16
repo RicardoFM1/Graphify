@@ -66,7 +66,7 @@ exports/                  GLBs enviados ao Roblox + terrain_colliders.json
 | Pasta | Conteúdo |
 |---|---|
 | `Map/Terrain` | Island (malhas Blender), Colliders (283 partes invisíveis), Sea (mar sólido), Mountains (104 rochas), Bounds (paredes invisíveis) |
-| `Map/Water` | OilSlicks (manchas decorativas). O lago é **Terrain Water** (nadável) |
+| `Map/Water` | Vazio (OilSlicks removidas a pedido do dono). O lago é **Terrain Water** (nadável); pesca vale em qualquer ponto que lance nele |
 | `Map/Docks` | Docas Sul/Leste/Oeste + ponte para a arena |
 | `Map/OilPlatforms` | Plataformas Norte e Centro + passarela |
 | `Map/Buildings` | Fishing_Shop, Vehicle_Garage, Oil_Facility |
