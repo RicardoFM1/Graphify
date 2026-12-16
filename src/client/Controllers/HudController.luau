@@ -186,7 +186,8 @@ local function buildRodCard()
 	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = UIConfig.Icons.Rod, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.86, 0.86), Parent = rodButton })
 	-- the name wraps to two lines so long rod names stay clear of the bait chip on the right
 	rodName = UI.label({ Position = UDim2.fromOffset(82, 4), Size = UDim2.fromOffset(212, 50), Font = F.Title, TextSize = 19, TextWrapped = true, Parent = card })
-	rodState = UI.label({ Position = UDim2.fromOffset(82, 54), Size = UDim2.fromOffset(212, 16), TextSize = 12, TextColor3 = C.Muted, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
+	-- 15: still ~9 px at the 0.6 phone scale
+	rodState = UI.label({ Position = UDim2.fromOffset(82, 55), Size = UDim2.fromOffset(212, 18), TextSize = 15, TextColor3 = C.Muted, TextTruncate = Enum.TextTruncate.AtEnd, Parent = card })
 
 	local chip = UI.button({
 		Name = "BaitChip",
@@ -260,6 +261,7 @@ end
 -- the server sends the new balance just before the Success message.
 local shownCash: number? = nil -- what the counter shows (or will, once a burst lands)
 local holding = false
+local holdToken = 0
 local heldFrom: number? = nil
 local countToken = 0
 local COIN_FLY = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
@@ -314,8 +316,10 @@ end
 -- Called by FishingController on a Success, before the title shows.
 function HudController.holdCoins()
 	holding = true
-	task.delay(15, function() -- never leave coins stuck if the reveal is skipped
-		if holding then
+	holdToken += 1
+	local token = holdToken
+	task.delay(15, function() -- never leave coins stuck if the reveal is skipped (this catch's only)
+		if holding and token == holdToken then
 			HudController.releaseCoins(nil)
 		end
 	end)

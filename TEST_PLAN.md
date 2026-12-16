@@ -231,9 +231,11 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | Som tocando de verdade (ouvido) | ⏳ Não verificável pelo MCP; conferir jogando |
 | Moedas de captura esperam o título e o contador chega ao saldo final | ✅ Studio (3 capturas, contador 423 = saldo) |
 | Moedas voando ao vender | ✅ Studio (screenshot) |
-| Tutorial com dica em 2 linhas | ✅ Studio (passo 4 forçado numa cópia local; desfeito) |
+| Tutorial com dica (texto de toque: "hold the screen", "Tap") | ✅ Studio no A06 (passos 1 e 4 forçados numa cópia local; desfeito) |
 | Conta nova faz os 4 passos em sequência | ⏳ Não testado de ponta a ponta |
-| Galaxy A06 (800×360): colunas inteiras, teleporte longe do pulo, título longo cabe, loja cabe | ✅ Device Simulator (screenshots) |
+| Galaxy A06 (800×360): colunas inteiras, teleporte longe do pulo, título longo cabe | ✅ Device Simulator (screenshots depois das correções) |
+| Galaxy A06: nenhum texto do HUD abaixo de 10 px na tela | ✅ Studio (medido: 14 rótulos visíveis, 0 abaixo de 10 px) |
+| Galaxy A06: janela da loja | ✅ moldura cabe (screenshot); conteúdo só por inspeção. Texto dos cartões ~6 px (P11) |
 | iPad 6ª geração (1024×768) | ✅ Device Simulator (screenshot) |
 | Toque real em botões no simulador | ⏳ O clique do MCP não chega aos botões no simulador; janela aberta por código |
 | Retrato (portrait) | ⏳ Não testado (o jogo é paisagem) |

@@ -74,7 +74,7 @@ function LeaderboardController.Init()
 		end
 	end)
 	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = UIConfig.Icons.Trophy, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.82, 0.82), Parent = b })
-	UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 8), Size = UDim2.new(1, 12, 0, 18), Text = "TOP", Font = F.Title, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
+	UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 10), Size = UDim2.new(1, 28, 0, 20), Text = "TOP", Font = F.Title, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
 
 	panel, list = UI.window({
 		Name = "Leaderboard",

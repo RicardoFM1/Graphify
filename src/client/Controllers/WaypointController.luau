@@ -118,7 +118,7 @@ local function refresh()
 	beam.Enabled = step ~= nil
 	if step then
 		banner.Text = step.Text
-		hint.Text = (step.Hint or ""):gsub("{Click}", CLICK)
+		hint.Text = (step.Hint or ""):gsub("{Click}", CLICK):gsub("{hold}", if CLICK == "Tap" then "hold the screen" else "hold click")
 		local target = anchors[step.Landmark]
 		beam.Attachment1 = target:FindFirstChildOfClass("Attachment") or UI.new("Attachment", { Parent = target })
 	end
@@ -165,7 +165,7 @@ function WaypointController.Init()
 		Name = "Hint",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 1, 2),
-		Size = UDim2.fromOffset(760, 64), -- two lines at 24
+		Size = UDim2.fromOffset(760, 92), -- up to three lines at 24 (touch wording is longer)
 		Text = "",
 		Font = F.Title,
 		TextSize = 24,
@@ -198,7 +198,7 @@ function WaypointController.Init()
 			Remotes.Travel:FireServer(d.Key)
 		end)
 		UI.new("ImageLabel", { BackgroundTransparency = 1, Image = d.Icon, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.8, 0.8), Parent = b })
-		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 8), Size = UDim2.new(1, 12, 0, 18), Text = d.Label:upper(), Font = F.Title, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
+		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 12), Size = UDim2.new(1, 24, 0, 22), Text = d.Label:upper(), Font = F.Title, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
 	end
 
 	local bob = UI.new("UIScale", { Parent = banner })

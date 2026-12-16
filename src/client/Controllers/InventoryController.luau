@@ -389,7 +389,7 @@ function InventoryController.Init()
 			InventoryController.open(spec[1])
 		end)
 		UI.new("ImageLabel", { BackgroundTransparency = 1, Image = UIConfig.Icons[spec[1]], ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.82, 0.82), Parent = b })
-		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 8), Size = UDim2.new(1, 12, 0, 18), Text = spec[1]:upper(), Font = F.Title, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
+		UI.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 10), Size = UDim2.new(1, 28, 0, 20), Text = spec[1]:upper(), Font = F.Title, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center, Parent = b })
 	end
 
 	panel, grid, tabButtons = UI.window({

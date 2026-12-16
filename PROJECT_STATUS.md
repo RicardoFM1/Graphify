@@ -112,6 +112,9 @@ O que existe e serve ao MVP:
 | P7 | 1.814 partes com `CastShadow = true` — irrelevante enquanto `GlobalShadows = false`; limpar se as sombras forem religadas. | Baixa |
 | P8 | Desempenho (FPS, memória, celular) **nunca medido**. ~3.500 peças e malhas até 18k tris cada. | Média |
 | P9 | Arena: colisores e limites existem, mas nunca foi testado dirigir um veículo nela. | — |
+| P11 | Janelas grandes (loja, inventário) encolhem com `UI.fit` para ~0,5 no celular pequeno: o texto dos cartões fica perto de 6 px. Precisa de um layout de janela para celular. | Média |
+| P12 | Os sons nunca foram ouvidos nos testes (o MCP não reproduz áudio); o som de captura comum dura ~5 s, mais que o título (3,5 s). | Baixa |
+| P13 | No Device Simulator os cliques do MCP não chegam aos botões; interações em celular só foram testadas por código. | Baixa (ferramenta) |
 | P10 | Divergências de documentação: Blender 5.3 (não 4.5.17); exportação em GLB (não FBX); iluminação atual é "tarde clara cartoon" (14:48) e não "fim de tarde". | Baixa |
 
 ## 7. Referências visuais (pasta `references/`)
@@ -126,6 +129,9 @@ O que existe e serve ao MVP:
 
 - Concluído: Fase 2 (Ambiente), exceto sons ambientes e medição de desempenho.
 - Concluído: Fase 1 (Fundação) — testado no Studio com 1 jogador; multiplayer e dois servidores reais ainda não testados (TEST_PLAN F15–F18).
+- Concluído (2026-12-15, Fase 7 parcial): janelas no estilo da Store, placas flutuantes no mapa, viagem rápida (Lake/Shop/Garage/Battle, validada no servidor), vendedor atrás do balcão, título de captura "You caught" com raridade e 1/N, sons licenciados (ProSoundEffects/APM), moedas voando até o contador, tutorial de 4 passos com dicas (pegar, equipar, batalhar, comprar melhoria). [Studio]
+- Concluído: loja de Robux com produtos reais (fora de venda): Pocket Change 3746566010, Coin Bag 3746566063, Coin Chest 3746566067, Oil Baron 3746566071, passe 2x Coins 2124995444. Compra real **[Não testado]**.
+- Celular: Galaxy A06 (800×360) e iPad 6ª geração testados no Device Simulator [Studio, screenshots]; toque real, retrato e aparelho físico **[Não testado]**.
 - Em andamento: nada.
 
 ### Fluxo de código

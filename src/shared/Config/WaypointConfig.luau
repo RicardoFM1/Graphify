@@ -25,12 +25,12 @@ return table.freeze({
 
 	-- First unfinished step is shown. Done(state) reads the replicated profile only, so the
 	-- tutorial needs no saving of its own and resumes on rejoin. Hint is the "how" line under
-	-- the big text; {Click} becomes "Tap" on touch screens. The upgrade step comes last, once
+	-- the big text; {Click} becomes "Tap" and {hold} "hold the screen" on touch screens. The upgrade step comes last, once
 	-- catches and a battle win have paid for it (starting cash is below the cheapest upgrade).
 	Tutorial = table.freeze({
 		table.freeze({
 			Text = "Catch a vehicle!",
-			Hint = "Go to the oil lake, hold {Click} and release to cast. {Click} fast when it bites, then hold to reel!",
+			Hint = "At the oil lake, {hold} and release to cast. {Click} when it bites, then {hold} to reel!",
 			Landmark = "Lake",
 			Done = function(s: any): boolean
 				return s.Stats.TotalCatches > 0
