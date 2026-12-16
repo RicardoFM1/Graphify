@@ -197,3 +197,14 @@ O perfil de teste (u_1497569296) foi apagado depois dos testes.
 | Aba Upgrades mostra nível, valor atual e próximo | ✅ Studio (screenshot) |
 | Loja Robux continua abrindo após o refactor | ✅ Studio |
 | Celular / telas pequenas | ⏳ Não testado |
+
+## Painéis estilo Store, placas e tutorial (2026-12-15)
+| Caso | Resultado |
+|---|---|
+| Inventory, Bestiary e Top Catches abrem no novo visual | ✅ Studio (screenshots) |
+| Clicar na aba atual não fecha a janela | ✅ Inspeção |
+| Banner do tutorial aparece com o passo certo e some com janela aberta | ✅ Studio (passo 1 forçado numa cópia local; desfeito) |
+| Trilha de setas do jogador até o lago | ✅ Studio (screenshot) |
+| 4 placas criadas e flutuando | ✅ Studio (propriedades); ⏳ visual: o screenshot não mostra BillboardGui |
+| Conta nova faz os 3 passos em sequência | ⏳ Não testado de ponta a ponta |
+| Celular | ⏳ Não testado |

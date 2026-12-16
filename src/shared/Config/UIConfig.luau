@@ -7,9 +7,9 @@ local hex = Color3.fromHex
 return table.freeze({
 	Colors = table.freeze({
 		Background = hex("#171D25"),
-		Panel = hex("#252F3B"),
-		PanelDark = hex("#1B222C"),
-		Stroke = hex("#3A4656"),
+		Panel = hex("#2E86F5"), -- blue cartoon frames, same family as the store (references/UI/Shop_Robux.jpg)
+		PanelDark = hex("#1F63CF"),
+		Stroke = hex("#0E2F6B"),
 		Primary = hex("#F2A541"),
 		PrimaryDark = hex("#C9832A"),
 		Secondary = hex("#40C5D8"),
@@ -58,7 +58,7 @@ return table.freeze({
 	}),
 	TextScale = 1.2, -- global multiplier on label/button TextSize
 	Radius = 14,
-	StrokeThickness = 2,
+	StrokeThickness = 3,
 	DesignSize = Vector2.new(1280, 720), -- layouts are authored at this size and scaled by UIScale
 	MinScale = 0.7, -- below this phone text gets unreadable; big panels shrink themselves with UI.fit
 	MaxScale = 1.35,

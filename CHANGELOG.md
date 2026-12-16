@@ -1,5 +1,12 @@
 # CHANGELOG — Fish a Vehicle
 
+## 2026-12-15 — Painéis no estilo da Store, placas do mapa e tutorial
+- Inventory, Bestiary e Top Catches agora usam `UI.window` (moldura azul, título grande, X, abas com ícone). Textos sem "·" e maiores.
+- Tokens `Panel`, `PanelDark` e `Stroke` passaram para a paleta azul da Store: HUD, pesca, revelação e batalha seguem o mesmo visual.
+- `WaypointController` + `WaypointConfig`: placas gigantes flutuando sobre Fishing Lake, Fishing Shop, Garage e Battle Arena (nome com contorno + seta amarela, balançando).
+- Tutorial: texto grande no topo (estilo `references/UI/Tutorial_signs.jpg`) e uma trilha de setas animada do pé do jogador até o lugar do passo atual. Passos: pegar um veículo → equipar na garagem → vencer uma batalha. O progresso vem do perfil (nada novo salvo). O texto some enquanto uma janela está aberta.
+- Ícones `Arrow_down` e `Guide_chevrons` em `tools/draw_ui_icons.py`.
+
 ## 2026-12-15 — Loja de pesca redesenhada
 - `ShopController` reescrito no estilo de `references/UI/Normal_shop_Rods.jpg`: moldura azul com toldo listrado, título grande, abas Rods / Bait / Upgrades, grade de cartões com ícone e etiqueta (preço, "Owned 3", "Level 1/5") e painel de detalhe com descrição, atributos em linhas e botão de compra.
 - 11 ícones novos (3 varas, 4 iscas, 4 melhorias) desenhados em `tools/draw_ui_icons.py`, enviados como imagens e listados em `UIConfig.ShopIcons`.

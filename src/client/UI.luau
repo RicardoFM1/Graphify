@@ -251,7 +251,7 @@ function UI.window(opts: { [string]: any }): (Frame, ScrollingFrame, { [string]:
 	}, { UI.corner(24), UI.stroke(C.StoreEdge, 5), UI.new("UIScale", { Name = "Pop" }) })
 
 	UI.new("ImageLabel", { BackgroundTransparency = 1, Image = opts.Icon, ScaleType = Enum.ScaleType.Fit, Position = UDim2.fromOffset(-22, -52), Size = UDim2.fromOffset(84, 84), ZIndex = 4, Parent = panel })
-	local title = UI.label({ Position = UDim2.fromOffset(66, -50), Size = UDim2.fromOffset(600, 76), Text = opts.Title, Font = F.Title, TextSize = 54, ZIndex = 4, Parent = panel })
+	local title = UI.label({ Name = "Title", Position = UDim2.fromOffset(66, -50), Size = UDim2.fromOffset(600, 76), Text = opts.Title, Font = F.Title, TextSize = 54, ZIndex = 4, Parent = panel })
 	local outline = title:FindFirstChild("TextOutline") :: UIStroke?
 	if outline then
 		outline.Thickness = 5

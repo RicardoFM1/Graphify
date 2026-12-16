@@ -303,3 +303,29 @@ rod("Rod_advanced_rod", (255, 196, 50, 255), (120, 70, 190, 255))
 for f in (bait_worm, bait_gear, bait_spark, bait_bolt, up_speed, up_luck, up_reel, up_power):
     f()
 print("shop icons written")
+
+
+# --- Map markers / tutorial guide ------------------------------------------------
+def arrow_down():
+    img = canvas(); d = ImageDraw.Draw(img)
+    pts = [v * S for v in (176, 40, 336, 40, 336, 250, 450, 250, 256, 470, 62, 250, 176, 250)]
+    outlined_poly(d, pts, (255, 214, 60, 255), W)
+    d.line(sc([210, 70, 210, 240]), fill=(255, 255, 220, 255), width=18 * S)
+    finish(img, "Arrow_down")
+
+
+def chevrons():
+    # beam texture: two chevrons pointing right (+U = from the player towards the target), no shadow
+    w, h = 512, 256
+    img = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for x0 in (40, 296):
+        pts = [v * S for v in (x0, 30, x0 + 90, 30, x0 + 200, 128, x0 + 90, 226, x0, 226, x0 + 110, 128)]
+        d.polygon(pts, fill=(255, 214, 60, 255))
+        d.line(pts + pts[:2], fill=INK, width=W // 2, joint="curve")
+    OUT.mkdir(parents=True, exist_ok=True)
+    img.resize((w, h), Image.LANCZOS).save(OUT / "Guide_chevrons.png")
+
+
+arrow_down()
+chevrons()
